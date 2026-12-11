@@ -94,6 +94,8 @@ def fetch_file(
 ) -> FetchResult | None:
     """Download one file. Returns None in dry-run mode."""
     dest = dest_dir / remote.name
+    LOGGER.info("fetch %s (%s bytes)", remote.name,
+                remote.size_bytes if remote.size_bytes is not None else "?")
     if dry_run:
         LOGGER.info("[dry-run] would fetch %s (%s bytes) -> %s", remote.url, remote.size_bytes, dest)
         return None
@@ -137,6 +139,8 @@ def fetch_file(
         raise DownloadError(f"{remote.name}: checksum mismatch")
     resumed = offset > 0
     part.rename(dest)
+    LOGGER.info("done %s: %d bytes%s", remote.name, size,
+                " (resumed)" if resumed else "")
     return FetchResult(path=dest, size_bytes=size, checksum_ok=checksum_ok, resumed=resumed)
 
 

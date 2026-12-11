@@ -5,12 +5,15 @@ optically-pumped-magnetometer MEG. Adapted from Meta's Universal Brain
 architecture (audited in `docs/META_*.md`), rebuilt for OPM sensor
 geometry and the small public OPM-MEG data regime.
 
+[![tests](https://github.com/hieudoanm/foundational.brain.training/actions/workflows/ci.yml/badge.svg)](https://github.com/hieudoanm/foundational.brain.training/actions)
+[![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+
 ## Status
 Phases 00–13 complete: dataset registry → preprocessing → recording
 schema → geometry-aware tokeniser → model → masked-reconstruction
 pretraining → stimulus-conditioning machinery → multi-study pipeline →
 benchmark suite → multimodal tokenisers → inference/release packaging →
-manuscript draft. **80 tests passing.** No trained release checkpoint
+manuscript draft. **82 tests passing.** No trained release checkpoint
 yet — see `docs/RELEASE.md` for blockers (data licence, stimulus media).
 
 ## Layout
@@ -24,6 +27,11 @@ yet — see `docs/RELEASE.md` for blockers (data licence, stimulus media).
 - `inference/`, `adapters/` — standalone inference + UBE adapter (12)
 - `research/` — manuscript draft, figures, tables, references (13)
 - `docs/` — all design/audit docs; `prompts/` kept local (gitignored)
+
+## Repo layout
+Per-package READMEs live in each top-level package directory (neuroai-style
+monorepo hygiene). See `CHANGELOG.md`, `CONTRIBUTING.md`, `THIRD_PARTY.md`,
+`examples/`.
 
 ## Quickstart
 ```bash

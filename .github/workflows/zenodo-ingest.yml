@@ -32,6 +32,14 @@ jobs:
         run: |
           find "data/${{ inputs.dataset }}" -type f | sed 's/.*\.//' | sort | uniq -c | sort -rn | head -20
           du -sh "data/${{ inputs.dataset }}"
+          if [ -f "validation_${{ inputs.dataset }}.json" ]; then
+            {
+              echo "## Validation summary — ${{ inputs.dataset }}"
+              echo '```json'
+              head -c 4000 "validation_${{ inputs.dataset }}.json"
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
       - name: Upload validation report
         uses: actions/upload-artifact@v4
         if: always()

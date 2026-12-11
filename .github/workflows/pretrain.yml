@@ -43,6 +43,15 @@ jobs:
             --config configs/training/masked_reconstruction.yaml \
             --recording data/ucl_opm_auditory/preprocessed/run-001 \
             --out runs/exp-ucl-001
+      - name: Write run summary
+        if: always()
+        run: |
+          {
+            echo "## UCL pipeline run summary"
+            for l in runs/exp-ucl-001/train_log.jsonl; do
+              [ -f "$l" ] && tail -3 "$l"
+            done
+          } >> "$GITHUB_STEP_SUMMARY"
       - name: Upload run artifacts
         uses: actions/upload-artifact@v4
         with:

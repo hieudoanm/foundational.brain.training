@@ -69,6 +69,9 @@ def _cmd_validate(args) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
+    import logging
+    logging.basicConfig(level=logging.INFO,
+                        format="%(asctime)s %(levelname)s %(message)s")
     parser = argparse.ArgumentParser(prog="datasets")
     sub = parser.add_subparsers(dest="command", required=True)
 

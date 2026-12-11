@@ -50,6 +50,16 @@ jobs:
               --config preprocessing/configs/mendeley_baseline.yaml \
               || echo "PREPROCESS FAILED for $f (continuing)"
           done < meg_runs.txt
+          {
+            echo "## Preprocessing summary"
+            echo ""
+            echo "| run | channels | windows | status |"
+            echo "|---|---|---|---|"
+            for d in data/mendeley_p3dfxmky46/preprocessed/*/; do
+              [ -f "$d/meta.json" ] || continue
+              .venv/bin/python -c "import json,sys,os; m=json.load(open(os.path.join(sys.argv[1],'meta.json'))); print('| %s | %s | %s | ok |' % (os.path.basename(sys.argv[1].rstrip('/')), m.get('n_channels','?'), m['windows']['n_windows']))" "$d"
+            done
+          } >> "$GITHUB_STEP_SUMMARY"
       - name: Masked-reconstruction training per preprocessed run
         run: |
           for d in data/mendeley_p3dfxmky46/preprocessed/*/; do
@@ -61,6 +71,15 @@ jobs:
               --recording "$d" --out "runs/mendeley-$name" \
               || echo "TRAIN FAILED for $name (continuing)"
           done
+          {
+            echo "## Training summary"
+            echo ""
+            for l in runs/*/train_log.jsonl; do
+              [ -f "$l" ] || continue
+              last=$(grep val_loss "$l" | tail -1)
+              echo "- $(basename $(dirname $l)): $last"
+            done
+          } >> "$GITHUB_STEP_SUMMARY"
       - name: Upload artifacts (checkpoints, manifests, meta, validation)
         uses: actions/upload-artifact@v4
         if: always()
