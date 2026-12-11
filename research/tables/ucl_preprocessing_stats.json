@@ -1,0 +1,7 @@
+{
+  "channels": 95,
+  "samples": 80000,
+  "sfreq": 6000.0,
+  "windows": 50,
+  "window_s": 8.0
+}

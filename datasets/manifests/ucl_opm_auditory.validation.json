@@ -1,0 +1,110 @@
+{
+  "summary": {
+    "dataset_id": "ucl_opm_auditory",
+    "root": "data/ucl_opm_auditory/extracted/auditory_OPM_stationary/sub-002/ses-001/meg",
+    "n_files_found": 1,
+    "n_readable": 1,
+    "n_failed": 0,
+    "n_archives_unextracted": 0,
+    "archives": [],
+    "sfreqs_hz": [
+      6000.0
+    ],
+    "durations_s": [
+      404.9
+    ],
+    "channel_counts": [
+      95
+    ],
+    "channel_type_totals": {
+      "mag": 86,
+      "ref_meg": 8,
+      "stim": 1
+    },
+    "files_with_dev_head_t": 1,
+    "files_with_events": 0
+  },
+  "files": [
+    {
+      "file": "data/ucl_opm_auditory/extracted/auditory_OPM_stationary/sub-002/ses-001/meg/sub-002_ses-001_task-aef_run-001_meg.bin",
+      "readable": true,
+      "errors": [],
+      "format": "RawFIL",
+      "sfreq": 6000.0,
+      "n_times": 2429280,
+      "duration_s": 404.88,
+      "n_channels": 95,
+      "channel_names": [
+        "G2-A6-TAN",
+        "G2-A6-RAD",
+        "G2-1C-TAN",
+        "G2-1C-RAD",
+        "G2-OG-TAN",
+        "G2-OG-RAD",
+        "G2-A9-TAN",
+        "G2-A9-RAD",
+        "G2-A3-TAN",
+        "G2-A3-RAD",
+        "G2-1A-TAN",
+        "G2-1A-RAD",
+        "G2-AA-TAN",
+        "G2-AA-RAD",
+        "G2-A7-TAN",
+        "G2-A7-RAD",
+        "G2-A0-TAN",
+        "G2-A0-RAD",
+        "G2-1B-TAN",
+        "G2-1B-RAD",
+        "G2-19-TAN",
+        "G2-19-RAD",
+        "G2-17-TAN",
+        "G2-17-RAD",
+        "G2-18-TAN",
+        "G2-18-RAD",
+        "G2-OH-TAN",
+        "G2-OH-RAD",
+        "G2-DL-TAN",
+        "G2-DL-RAD",
+        "G2-A8-TAN",
+        "G2-A8-RAD",
+        "G2-A4-TAN",
+        "G2-A4-RAD",
+        "G2-DH-TAN",
+        "G2-DH-RAD",
+        "FluxZ-A",
+        "FluxZ-B",
+        "FluxY-A",
+        "FluxY-B",
+        "G2-N3-TAN",
+        "G2-N3-RAD",
+        "G2-N0-TAN",
+        "G2-N0-RAD",
+        "G2-MW-TAN",
+        "G2-MW-RAD",
+        "G2-MV-TAN",
+        "G2-MV-RAD",
+        "G2-MY-TAN",
+        "G2-MY-RAD"
+      ],
+      "channel_names_truncated": true,
+      "channel_types": {
+        "mag": 86,
+        "ref_meg": 8,
+        "stim": 1
+      },
+      "meas_date": "None",
+      "dev_head_t": true,
+      "dig_points": 0,
+      "n_annotations": 0,
+      "events": {
+        "n_annotations": 0,
+        "events_error": "ValueError: You have 2 events shorter than the shortest_event. These are very unusual and you may want to set min_duration to a larger value e.g. x / raw.info['sfreq']. Where x = 1 sample shorter than the shortest event length."
+      },
+      "sensor_geometry": {
+        "channels_with_loc": 86,
+        "channels_with_full_orient": 86,
+        "loc_frame": "device->head via dev_head_t"
+      }
+    }
+  ]
+}

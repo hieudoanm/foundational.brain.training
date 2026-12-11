@@ -1,0 +1,173 @@
+# Public OPM-MEG dataset registry.
+#
+# Schema: see datasets/registry/schema.py. Every field is required; use the
+# literal string "unknown" where the value has not been verified against the
+# source or the data itself. Do not guess.
+
+- id: ucl_opm_auditory
+  title: "UCL OPM Auditory (auditory_OPM_stationary)"
+  doi: "unknown"  # distributed via OSF/MNE dataset registry, no DOI assigned
+  source_url: "https://osf.io/download/tp324?version=1"
+  alternate_urls:
+    - "https://mne.tools/stable/documentation/datasets.html#ucl-opm-auditory"
+  publication: "Seymour RA, Alexander N, Mellor S, O'Neill GC, Tierney TM, Barnes GR, Maguire EA. Interference suppression techniques for OPM-based MEG: Opportunities and challenges. NeuroImage 247:118834, 2022. doi:10.1016/j.neuroimage.2021.118834"
+  licence: "unknown"  # OSF node carries no licence; terms not stated by MNE
+  modality: "OPM-MEG"
+  participants: "1 (sub-002 only)"
+  sessions: "ses-001, single run task-aef"
+  recording_duration: "404.9 s (one run)"
+  sampling_frequency_hz: 6000  # confirmed: RawFIL header + meg.json
+  channel_count: "95 (86 mag + 8 ref_meg Flux references + 1 stim)"
+  sensor_types: "QuSpin dual-axis OPM: TAN (tangential) + RAD (radial) channel per sensor (~43 sensors); FluxX/Y/Z reference magnetometers"
+  sensor_geometry: "per-channel loc in MNE info; positions.tsv gives Px,Py,Pz (mm) + Ox,Oy,Oz orientation per sensor"
+  coordinate_systems: "scanner RAS (per tutorial); dev_head_t present in fif; positions.tsv frame unverified (likely OptiTrack world/helmet)"
+  sensor_orientation: "per-axis orientation in channel loc[3:12]; all 86 mag channels finite (validated)"
+  events: "none embedded in fif; task-aef timing external (nulls.tsv, aef paradigm)"
+  stimulus_availability: "auditory evoked-field task; stimulus files not included in archive"
+  mri_availability: "yes - anat/002.nii + derivatives/freesurfer (template-based)"
+  native_formats: [".bin (RawFIL/BTi-4D-family, mne.io.read_raw_fil)", "positions.tsv", "channels.tsv", "nulls.tsv", "mot/*_eul_world.csv (OptiTrack head motion)"]
+  bids_compatibility: "partial - BIDS-like subject/session layout, non-standard MEG payload"
+  download:
+    method: osf
+    file: auditory_OPM_stationary.zip
+    size_bytes: 785940682
+    md5: b2d69aa2d656b960bd0c18968dc1a14d
+    sha256: 08d7e928be002d0a50f682e756cf75fae567f1b1b685cf7ee8d25fc94ef69400
+    notes: "also fetchable via mne.datasets.ucl_opm_auditory.data_path()"
+  download_status: "downloaded"
+  validation_status: "validated"
+
+- id: zenodo_11126593
+  title: "Tracking the neurodevelopmental trajectory of beta band oscillations with OPM-MEG"
+  doi: "10.5281/zenodo.11126593"
+  source_url: "https://zenodo.org/records/11126593"
+  publication: "Rier L, Rhodes N, Pakenham D, et al. eLife 13:RP94561, 2024. doi:10.7554/eLife.94561"
+  licence: "cc-by-4.0"
+  modality: "OPM-MEG"
+  participants: "53 (27 children aged 2-13, 26 adults aged 21-34; 2 excluded from analysis per paper)"
+  sessions: "unknown"
+  recording_duration: "unknown"
+  sampling_frequency_hz: "unknown"
+  channel_count: "192"
+  sensor_types: "unknown"  # bespoke 192-channel OPM-MEG device (Nottingham)
+  sensor_geometry: "unknown"
+  coordinate_systems: "unknown"
+  sensor_orientation: "unknown"
+  events: "somatosensory task"
+  stimulus_availability: "somatosensory stimulation; details in paper/matlab scripts"
+  mri_availability: "yes - defaced T1-weighted images per participant, template-warped (not native scanner MRI)"
+  native_formats: [".zip archives (Windows zip); internal format unverified - MATLAB loaders at github.com/LukasRier/RierRhodes_2024_Neurodevelopmental_OPMMEG"]
+  bids_compatibility: "unknown"
+  download:
+    method: zenodo
+    record_id: "11126593"
+    files:
+      - {name: Adults.zip, size_bytes: 12241764838, md5: da41623be57bc63ab02bc28b9f27c941}
+      - {name: Children.zip, size_bytes: 12667484530, md5: 91965460b16d7a0ecd30d9efef8113cd}
+      - {name: MNI152_T1_1mm.nii.gz, size_bytes: 10917429, md5: 1ed4405667b02f8577c487531e20c44d}
+      - {name: AAL_regions_1mm_mask.nii.gz, size_bytes: 2541493, md5: d6316683c6bde5e3fc57a14264a87af8}
+  download_status: "available"
+  validation_status: "not_validated"
+
+- id: ose_nictitaku209
+  title: "OPM-MEG, SQUID-MEG, and EEG (OSE) dataset"
+  doi: "unknown"  # dataset release page, no DOI assigned
+  source_url: "https://vbmeg.atr.jp/nictitaku209/"
+  publication: "ATR Neural Information Analysis Laboratories / NICT project 209; no formal dataset paper found. Reference Manual v2.1 (2023-04-20)."
+  licence: "cc-by-4.0"
+  modality: "OPM-MEG + SQUID-MEG + EEG (+T1 MRI)"
+  participants: "5 males aged 25-43 (s002, s005, s006, s093, s095; s095 has NO OPM-MEG data)"
+  sessions: "unknown"
+  recording_duration: "task runs ~5 min (motor), ~7 min (auditory); full per-subject totals unknown"
+  sampling_frequency_hz: "unknown"
+  channel_count: "unknown"
+  sensor_types: "OPM magnetometers + SQUID MEG + EEG"
+  sensor_geometry: "unknown - see Reference Manual v2.1"
+  coordinate_systems: "unknown"
+  sensor_orientation: "unknown"
+  events: "Motor (finger extension cued ~every 3 s), Auditory (0.1 s tones, ISI ~1.7 s), Somatosensory (electrical stimulation), Resting-state"
+  stimulus_availability: "yes - cued tasks with defined timing"
+  mri_availability: "yes - T1-weighted image per subject"
+  native_formats: [".zip archives (zip64); internal format per Reference Manual; MATLAB-oriented (VBMEG ecosystem)"]
+  bids_compatibility: "unknown"
+  download:
+    method: atr
+    base_url: "https://vbmeg.atr.jp/nictitaku209/download/"
+    files:
+      - {name: "002.zip", role: raw, size_bytes: "~3.3GB (page-stated, unverified)"}
+      - {name: "005.zip", role: raw, size_bytes: "~3.3GB (page-stated, unverified)"}
+      - {name: "006.zip", role: raw, size_bytes: "~3.2GB (page-stated, unverified)"}
+      - {name: "093.zip", role: raw, size_bytes: "~2.2GB (page-stated, unverified)"}
+      - {name: "095.zip", role: raw, size_bytes: "~2.5GB (page-stated, unverified)"}
+      - {name: "EMPTY.zip", role: empty_room, size_bytes: "~122MB (page-stated, unverified)"}
+      - {name: "all.zip", role: raw_all, size_bytes: "~15.1GB (page-stated, unverified)"}
+      - {name: "processed/002.zip", role: processed_opm, size_bytes: "~108MB (page-stated, unverified)"}
+      - {name: "processed/005.zip", role: processed_opm, size_bytes: "~110MB (page-stated, unverified)"}
+      - {name: "processed/006.zip", role: processed_opm, size_bytes: "~102MB (page-stated, unverified)"}
+      - {name: "processed/093.zip", role: processed_opm, size_bytes: "~109MB (page-stated, unverified)"}
+      - {name: "processed/all.zip", role: processed_opm_all, size_bytes: "~430MB (page-stated, unverified)"}
+      - {name: "Reference-Manual_ver2.1.pdf", role: documentation, url: "https://vbmeg.atr.jp/nictitaku209/wp-content/uploads/sites/4/2023/04/Reference-Manual_ver2.1.pdf"}
+    notes: "no checksums published; verify by size + zip integrity. zip64 required."
+  download_status: "available"
+  validation_status: "not_validated"
+
+- id: mendeley_p3dfxmky46
+  title: "Wearable MEG recorded during human stepping"
+  doi: "10.17632/p3dfxmky46.4"
+  source_url: "https://data.mendeley.com/datasets/p3dfxmky46/4"
+  publication: "Spedden ME, O'Neill GC, West T, Tierney TM, Mellor SJ, Alexander N, et al. Wearable MEG data recorded during human stepping. bioRxiv 2025. doi:10.1101/2025.02.11.637004"
+  licence: "cc-by-4.0"
+  modality: "OPM-MEG + EMG + kinematics"
+  participants: "3 (sub-OP00054, sub-OP00061, sub-OP00159)"
+  sessions: "ses-001 per subject"
+  recording_duration: "unknown"
+  sampling_frequency_hz: "unknown"
+  channel_count: "unknown"
+  sensor_types: "OPM magnetometers (wearable)"
+  sensor_geometry: "unknown - channels.tsv/coordsystem.json in BIDS derivatives will tell"
+  coordinate_systems: "unknown"
+  sensor_orientation: "unknown"
+  events: "task-stepping, task-noise runs"
+  stimulus_availability: "visually guided stepping task; events.tsv per run"
+  mri_availability: "yes - structural MRI per participant in same coordinate space as OPM sensors"
+  native_formats: ["BIDS derivatives: *_meg.bin + channels.tsv + events.tsv + *_meg.json sidecars", ".nii (MRI), .gii (surfaces), .mat, .txt"]
+  bids_compatibility: "high - BIDS-derivative layout (ds_ prefix)"
+  download:
+    method: mendeley
+    dataset_id: p3dfxmky46
+    version: 4
+    file_count: 251  # listing spans published versions; v4 file set is a subset
+    total_size_bytes: 10390000000  # approximate, listing-level
+    checksum: "sha256 per file (content_details.sha256_hash)"
+    notes: "file-level download URLs + sha256 via https://data.mendeley.com/public-api/datasets/p3dfxmky46"
+  download_status: "available"
+  validation_status: "not_validated"
+
+- id: zenodo_8161058
+  title: "Dataset: Combining video telemetry and wearable MEG for naturalistic imaging"
+  doi: "10.5281/zenodo.8161058"
+  source_url: "https://zenodo.org/records/8161058"
+  publication: "O'Neill GC, Seymour RA, Mellor S, et al. Combining video telemetry and wearable MEG for naturalistic imaging. Imaging Neuroscience 3:imag_a_00495, 2025. doi:10.1162/imag_a_00495"
+  licence: "cc-by-4.0"
+  modality: "OPM-MEG + video telemetry (Openpose keypoints)"
+  participants: "~5-8 (5 male dancers aged 37±12; 3 male motor-paradigm participants aged 43±12; overlap between groups unverified)"
+  sessions: "unknown"
+  recording_duration: "dances 158 s each, 20 dances total; motor runs 15 trials x 4 s epochs"
+  sampling_frequency_hz: "unknown"
+  channel_count: "unknown"
+  sensor_types: "OPM magnetometers (wearable)"
+  sensor_geometry: "unknown"
+  coordinate_systems: "unknown"
+  sensor_orientation: "unknown"
+  events: "naturalistic dance (Hokey Cokey) + cued limb-movement motor paradigm"
+  stimulus_availability: "audio song playback + video recordings; Openpose keypoint telemetry"
+  mri_availability: "unknown"
+  native_formats: [".zip archive (video_meg_1.10.zip); internal format unverified"]
+  bids_compatibility: "unknown"
+  download:
+    method: zenodo
+    record_id: "8161058"
+    files:
+      - {name: video_meg_1.10.zip, size_bytes: 7255073644, md5: e0eb13133caf7967f4e6ce69d27bdd83}
+  download_status: "available"
+  validation_status: "not_validated"

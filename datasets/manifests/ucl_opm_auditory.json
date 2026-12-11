@@ -1,0 +1,12 @@
+{
+  "dataset_id": "ucl_opm_auditory",
+  "fetched_at": "2026-12-11T10:59:51Z",
+  "files": [
+    {
+      "name": "auditory_OPM_stationary.zip",
+      "size_bytes": 785940682,
+      "checksum_ok": true,
+      "resumed": false
+    }
+  ]
+}
