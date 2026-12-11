@@ -27,10 +27,12 @@ jobs:
       training_config: configs/training/mendeley_multi.yaml
   bench:
     uses: ./.github/workflows/_bench.yml
-    needs: set
+    needs: [set, train]
     with:
       dataset: mendeley_p3dfxmky46
       task: evoked_response
+      backend: checkpoint
+      checkpoint_artifact: train-mendeley_p3dfxmky46-multi
   report:
     uses: ./.github/workflows/_report.yml
     needs: set

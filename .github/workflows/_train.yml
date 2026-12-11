@@ -21,6 +21,10 @@ on:
       training_config:
         required: true
         type: string
+      stimulus_artifact:
+        required: false
+        type: string
+        default: ""
 jobs:
   train:
     name: Train (${{ inputs.mode }}) — ${{ inputs.dataset }}
@@ -32,6 +36,7 @@ jobs:
       RECORDING: ${{ inputs.recording }}
       DATA_CONFIG: ${{ inputs.data_config }}
       TRAINING_CONFIG: ${{ inputs.training_config }}
+      STIM_ARTIFACT: ${{ inputs.stimulus_artifact }}
     timeout-minutes: 300
     steps:
       - name: Checkout repository
@@ -48,6 +53,24 @@ jobs:
           path: data/${{ inputs.dataset }}/preprocessed
           key: set-${{ inputs.dataset }}-v1
           restore-keys: set-${{ inputs.dataset }}-
+      - name: Inject stimulus features
+        if: inputs.stimulus_artifact != ''
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ inputs.stimulus_artifact }}
+          path: stim_in/
+          run-id: ${{ github.run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Copy stimulus_features.npz into run dirs
+        if: inputs.stimulus_artifact != ''
+        run: |
+          find stim_in -name stimulus_features.npz | while read f; do
+            run=$(basename $(dirname "$f"))
+            dest="data/$DATASET/preprocessed/$run/stimulus_features.npz"
+            mkdir -p "$(dirname "$dest")"
+            cp "$f" "$dest"
+            echo "injected $dest"
+          done
       - name: Masked-reconstruction training
         run: |
           if [ "$MODE" = "multi" ]; then
@@ -59,6 +82,13 @@ jobs:
               --config "$TRAINING_CONFIG" --recording "$RECORDING" \
               --out "runs/single-$DATASET"
           fi
+      - name: Export release checkpoint
+        run: |
+          for d in runs/*-$DATASET*/; do
+            [ -f "$d/run_manifest.json" ] || continue
+            .venv/bin/python -m foundational_train.inference.export "$d" \
+              --out "$d/release.pt" || echo "export failed for $d"
+          done
       - name: Write training summary
         if: always()
         run: |
@@ -80,3 +110,4 @@ jobs:
             runs/**/encoder*.pt
             runs/**/run_manifest.json
             runs/**/train_log.jsonl
+            runs/**/release.pt

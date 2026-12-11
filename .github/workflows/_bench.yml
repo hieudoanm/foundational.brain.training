@@ -15,6 +15,14 @@ on:
         required: false
         type: string
         default: "within_participant"
+      backend:
+        required: false
+        type: string
+        default: "classical"
+      checkpoint_artifact:
+        required: false
+        type: string
+        default: ""
 jobs:
   bench:
     name: Benchmark (${{ inputs.task }}) — ${{ inputs.dataset }}
@@ -24,6 +32,8 @@ jobs:
       DATASET: ${{ inputs.dataset }}
       TASK: ${{ inputs.task }}
       PROTOCOL: ${{ inputs.protocol }}
+      BACKEND: ${{ inputs.backend }}
+      CKPT_ARTIFACT: ${{ inputs.checkpoint_artifact }}
     timeout-minutes: 180
     steps:
       - name: Checkout repository
@@ -40,17 +50,31 @@ jobs:
           path: data/${{ inputs.dataset }}/preprocessed
           key: set-${{ inputs.dataset }}-v1
           restore-keys: set-${{ inputs.dataset }}-
-      - name: Run benchmark (classical baseline)
+      - name: Download training checkpoint
+        if: inputs.backend == 'checkpoint'
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ inputs.checkpoint_artifact }}
+          path: ckpt/
+          run-id: ${{ github.run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Run benchmark
         run: |
           recs=$(ls -d "data/$DATASET"/preprocessed/*/ | tr '\n' ' ')
           echo "recordings: $recs"
+          ckpt=$(find ckpt -name 'release.pt' | head -1)
+          if [ "$BACKEND" = "checkpoint" ] && [ -z "$ckpt" ]; then
+            echo "no release.pt in artifact $CKPT_ARTIFACT"; exit 1
+          fi
+          args=""
+          [ -n "$ckpt" ] && args="--checkpoint $ckpt"
           .venv/bin/python -m foundational_bench.run_benchmark \
-            --recordings $recs --backend classical \
+            --recordings $recs --backend "$BACKEND" $args \
             --task "$TASK" --protocol "$PROTOCOL" \
-            --out "eval_runs/$DATASET-$TASK"
+            --out "eval_runs/$DATASET-$TASK-${BACKEND}"
       - name: Upload benchmark results
         uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: bench-${{ inputs.dataset }}-${{ inputs.task }}
-          path: eval_runs/${{ inputs.dataset }}-${{ inputs.task }}/**
+          name: bench-${{ inputs.dataset }}-${{ inputs.task }}-${{ inputs.backend }}
+          path: eval_runs/${{ inputs.dataset }}-${{ inputs.task }}-${{ inputs.backend }}/**

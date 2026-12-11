@@ -40,6 +40,14 @@ REFERENCE_EXTRACTORS: dict[str, dict] = {
         "license": "Apache-2.0",
         "status": "not_installed",
     },
+    "dinov2-base": {
+        "model": "facebook/dinov2-base",
+        "version": "dinov2-base (faster variant for CPU extraction)",
+        "dim": 768,
+        "modality": "image_video",
+        "license": "Apache-2.0",
+        "status": "not_installed",
+    },
 }
 
 

@@ -68,3 +68,14 @@ def test_feature_path_for(tmp_path):
     assert feature_path_for(run, str(ext)) == ext
     # explicit missing -> None (no silent fallback)
     assert feature_path_for(run, str(tmp_path / "nope.npz")) is None
+
+
+def test_match_video_entities(tmp_path):
+    from foundational_train.stimuli.run_features import match_video
+    vids = [tmp_path / "sub-001_ses-001_task-hokeycokey_run-001.mp4",
+            tmp_path / "sub-001_ses-001_task-hokeycokey_run-002.mp4",
+            tmp_path / "sub-002_ses-001_task-motor_run-001.mp4"]
+    v, s = match_video("sub-001_ses-001_task-hokeycokey_run-001", vids)
+    assert v.name.endswith("run-001.mp4") and s == 4
+    v, s = match_video("sub-003_ses-001_task-hokeycokey_run-001", vids)
+    assert v is None

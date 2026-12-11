@@ -1,0 +1,32 @@
+# Phase 08 stimulus-conditioned pretraining — video-MEG (DINOv2 features).
+meg_only: true
+batch_size: 4
+grad_accum: 1
+grad_clip: 1.0
+max_steps: 1000
+log_every: 20
+ckpt_every: 250
+val_every: 100
+val_batches: 4
+loss: mse
+amp: true
+masking:
+  ratio: 0.75
+  strategy: random
+  block_size: 4
+  generator_seed: 0
+model:
+  preset: tiny            # 5.4M — 25 runs is still small data
+tokenizer:
+  patch_samples: 100
+  d_model: 128
+optim:
+  lr: 1.0e-4
+  weight_decay: 0.05
+  betas: [0.9, 0.95]
+  pct_start: 0.1
+stimulus:
+  weight: 0.5
+  metric: cosine+mse
+  response_delay_s: 0.1   # visual-evoked MEG latency; tune later
+  clock_offset_s: 0.0

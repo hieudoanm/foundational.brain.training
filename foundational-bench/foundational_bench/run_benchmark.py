@@ -52,10 +52,25 @@ def extract_embeddings(recording_dirs, backend="classical", checkpoint=None):
         if backend == "classical":
             feats[rd] = dict(zip(idxs, classical_features_multi(wins).tolist()))
         elif backend == "checkpoint":
-            raise NotImplementedError(
-                "checkpoint backend requires inference API (Phase 12)")
+            raise ValueError("checkpoint backend needs a loaded model; "
+                             "use extract_embeddings_with_model()")
         else:
             raise ValueError(f"unknown backend {backend!r}")
+    return feats
+
+
+def extract_embeddings_with_model(model, recording_dirs):
+    """Encoder embeddings via the inference API -> {path: {wi: vector}}.
+
+    Uses per_window pooled embeddings (W, d_model) as the feature vector.
+    """
+    feats = {}
+    for rd in recording_dirs:
+        out = model.encode(str(rd))
+        w2i = {wi: i for i, wi in enumerate(out.windows)}
+        per_win = out.per_window.numpy()
+        feats[str(rd)] = {wi: per_win[w2i[wi]].tolist()
+                          for wi in w2i}
     return feats
 
 
@@ -90,7 +105,16 @@ def main(argv=None) -> int:
     LOGGER.info("protocol=%s train=%d val=%d windows",
                 split.name, len(split.train), len(split.val))
 
-    feats = extract_embeddings(args.recordings, args.backend, args.checkpoint)
+    if args.backend == "checkpoint":
+        if not args.checkpoint:
+            LOGGER.error("--backend checkpoint requires --checkpoint")
+            return 2
+        from foundational_train.inference.api import load_model
+        model = load_model(args.checkpoint)
+        feats = extract_embeddings_with_model(model, args.recordings)
+    else:
+        feats = extract_embeddings(args.recordings, args.backend,
+                                   args.checkpoint)
 
     # evoked_response available task: reconstruct stimulus-locked average as
     # an unsupervised "label" — target = mean window in train set; evaluate

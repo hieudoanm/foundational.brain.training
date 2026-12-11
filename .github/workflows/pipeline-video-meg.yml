@@ -16,6 +16,23 @@ jobs:
       dataset: zenodo_8161058
       config: foundational-set/foundational_set/configs/video_meg_baseline.yaml
       find_pattern: "*_meg.bin"
+      skip_existing: true
+  stimuli:
+    uses: ./.github/workflows/_stimuli.yml
+    needs: set
+    with:
+      dataset: zenodo_8161058
+      extractor: dinov2-base
+      sample_fps: "3"
+  train:
+    uses: ./.github/workflows/_train.yml
+    needs: [set, stimuli]
+    with:
+      dataset: zenodo_8161058
+      mode: multi
+      data_config: configs/data/video_meg_multi.yaml
+      training_config: configs/training/stimulus_video_meg.yaml
+      stimulus_artifact: stim-zenodo_8161058
   report:
     uses: ./.github/workflows/_report.yml
     needs: set

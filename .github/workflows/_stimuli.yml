@@ -1,0 +1,64 @@
+name: _stimuli (reusable)
+# Stage — foundational-train.stimuli: extract stimulus features (video ->
+# frame embeddings) for every preprocessed run and upload them as an
+# artifact that _train can inject as <run>/stimulus_features.npz.
+on:
+  workflow_call:
+    inputs:
+      dataset:
+        required: true
+        type: string
+      extractor:
+        required: false
+        type: string
+        default: "dinov2-base"
+      sample_fps:
+        required: false
+        type: string
+        default: "3"
+jobs:
+  stimuli:
+    name: Stimulus features (${{ inputs.extractor }}) — ${{ inputs.dataset }}
+    runs-on: ubuntu-latest
+    env:
+      PYTHONPATH: foundational-fetch:foundational-set:foundational-train:foundational-bench:foundational-report
+      DATASET: ${{ inputs.dataset }}
+      EXTRACTOR: ${{ inputs.extractor }}
+      SAMPLE_FPS: ${{ inputs.sample_fps }}
+    timeout-minutes: 300
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Python + uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+      - name: Install deps
+        run: uv sync --frozen
+      - name: Install stimulus extras
+        run: uv pip install "imageio[ffmpeg]" "imageio[pyav]" transformers
+      - name: Restore dataset cache (videos)
+        uses: actions/cache@v4
+        with:
+          path: data/${{ inputs.dataset }}
+          key: dataset-${{ inputs.dataset }}-v1
+          restore-keys: dataset-${{ inputs.dataset }}-
+      - name: Restore preprocessed cache
+        uses: actions/cache@v4
+        with:
+          path: data/${{ inputs.dataset }}/preprocessed
+          key: set-${{ inputs.dataset }}-v1
+          restore-keys: set-${{ inputs.dataset }}-
+      - name: Extract stimulus features
+        run: |
+          .venv/bin/python -m foundational_train.stimuli.run_features \
+            --dataset-root "data/$DATASET" \
+            --preprocessed "data/$DATASET/preprocessed" \
+            --out "stim_features/$DATASET" \
+            --extractor "$EXTRACTOR" --sample-fps "$SAMPLE_FPS"
+      - name: Upload stimulus features
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stim-${{ inputs.dataset }}
+          path: stim_features/${{ inputs.dataset }}/**

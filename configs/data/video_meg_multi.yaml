@@ -1,0 +1,26 @@
+# Multi-study pretraining config — O'Neill video-MEG (zenodo_8161058).
+# 25 preprocessed runs across 5 participants; participant-level holdout.
+recordings:
+  - path: "data/zenodo_8161058/preprocessed/sub-001_*"
+    study_id: video_meg
+    weight: 1.0
+  - path: "data/zenodo_8161058/preprocessed/sub-002_*"
+    study_id: video_meg
+    weight: 1.0
+  - path: "data/zenodo_8161058/preprocessed/sub-003_*"
+    study_id: video_meg
+    weight: 1.0
+  - path: "data/zenodo_8161058/preprocessed/sub-004_*"
+    study_id: video_meg
+    weight: 1.0
+  - path: "data/zenodo_8161058/preprocessed/sub-005_*"
+    study_id: video_meg
+    weight: 1.0
+split:
+  mode: participant
+  val_fraction: 0.2
+  seed: 0
+sampling:
+  strategy: weighted
+training:
+  distributed: false

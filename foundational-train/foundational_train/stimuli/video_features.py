@@ -66,7 +66,8 @@ def extract_video_features(
     ``features[i]`` is the embedding of the frame at ``i / effective_fps`` s.
     """
     video_path = Path(video_path)
-    spec_model = {"dinov2-large": "facebook/dinov2-large"}.get(extractor)
+    spec_model = {"dinov2-large": "facebook/dinov2-large",
+                  "dinov2-base": "facebook/dinov2-base"}.get(extractor)
     if spec_model is None:
         raise KeyError(f"no video model_id for extractor {extractor!r}")
     model_id = model_id or spec_model
