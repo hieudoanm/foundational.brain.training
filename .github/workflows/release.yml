@@ -1,7 +1,8 @@
 name: Release - Model
-# Publish a trained checkpoint as a GitHub release named
-# foundational-brain-<preset> (rolling per size). The generated model card is
-# the release body (notes); assets are release.pt + eval JSONs.
+# Publish trained checkpoints to the single rolling release
+# "foundational-brain". Each dispatch adds/replaces <preset>.pt and its
+# model card; eval JSONs attach alongside. The latest preset's card
+# becomes the release notes.
 on:
   workflow_dispatch:
     inputs:
@@ -9,8 +10,8 @@ on:
         description: "train artifact (runs/**/checkpoint_step*.pt + manifest)"
         required: true
         type: string
-      name:
-        description: "release name, e.g. foundational-brain-tiny or foundational-brain-xtiny"
+      preset:
+        description: "model preset / asset name, e.g. xtiny or tiny"
         required: true
         type: string
       eval_artifacts:
@@ -22,11 +23,12 @@ permissions:
   contents: write
 jobs:
   release:
-    name: Release ${{ inputs.name }}
+    name: Release foundational-brain (${{ inputs.preset }})
     runs-on: ubuntu-latest
     env:
       PYTHONPATH: foundational-fetch:foundational-set:foundational-train:foundational-bench:foundational-report
-      NAME: ${{ inputs.name }}
+      NAME: foundational-brain
+      PRESET: ${{ inputs.preset }}
     timeout-minutes: 60
     steps:
       - name: Checkout repository
@@ -48,7 +50,7 @@ jobs:
           run_dir=$(dirname $(find ckpt -name run_manifest.json | head -1))
           echo "run_dir=$run_dir"
           .venv/bin/python -m foundational_train.inference.export "$run_dir" \
-            --out "dist/$NAME.pt" --recording-root .
+            --out "dist/$PRESET.pt" --recording-root .
       - name: Download eval artifacts
         if: inputs.eval_artifacts != ''
         env:
@@ -72,8 +74,8 @@ jobs:
           args=""
           for f in $evals; do args="$args --eval $f"; done
           .venv/bin/python -m foundational_train.inference.model_card \
-            "$run_dir/run_manifest.json" --name "$NAME" $args \
-            --out dist/MODEL_CARD.md
+            "$run_dir/run_manifest.json" --name "foundational-brain-$PRESET" $args \
+            --out "dist/MODEL_CARD_$PRESET.md"
       - name: Create GitHub release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -81,8 +83,8 @@ jobs:
           assets=$(find dist evals -type f \( -name '*.pt' -o -name '*.json' -o -name '*.md' \) 2>/dev/null | tr '\n' ' ')
           if gh release view "$NAME" >/dev/null 2>&1; then
             gh release upload "$NAME" $assets --clobber
-            gh release edit "$NAME" --title "$NAME" --notes-file dist/MODEL_CARD.md
+            gh release edit "$NAME" --title "$NAME" --notes-file "dist/MODEL_CARD_$PRESET.md"
           else
             gh release create "$NAME" $assets \
-              --title "$NAME" --notes-file dist/MODEL_CARD.md
+              --title "$NAME" --notes-file "dist/MODEL_CARD_$PRESET.md"
           fi
