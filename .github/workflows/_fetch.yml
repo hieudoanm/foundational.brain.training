@@ -55,7 +55,10 @@ jobs:
       - name: Unzip archives (if requested)
         if: inputs.unzip_to != ''
         run: |
-          cd "data/$DATASET" && mkdir -p "$UNZIP_TO" && unzip -o -q *.zip -d "$UNZIP_TO" || true
+          cd "data/$DATASET" && mkdir -p "$UNZIP_TO"
+          unzip -o *.zip -d "$UNZIP_TO"
+          echo "extracted files: $(find "$UNZIP_TO" -type f | wc -l)"
+          find "$UNZIP_TO" -type f | head -30
       - name: Validate downloaded files
         run: |
           .venv/bin/python -m foundational_fetch.cli validate \
