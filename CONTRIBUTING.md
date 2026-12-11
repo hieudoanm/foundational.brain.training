@@ -1,6 +1,9 @@
 # Contributing
 
-- Python ≥3.12, `uv sync` to install, `.venv/bin/python -m pytest tests/` to test.
+- Python ≥3.12, `uv sync` to install, `.venv/bin/python -m pytest tests/` to test
+  (pytest `pythonpath` covers the `foundational-*` subprojects automatically).
+- For `python -m` CLIs outside pytest, set
+  `PYTHONPATH=foundational-fetch:foundational-set:foundational-train:foundational-bench:foundational-report`.
 - Heavy experiments (training, dataset downloads) run on GitHub Actions —
   see `.github/workflows/`; keep local runs to unit tests.
 - Honesty policy: never fabricate results; blocked experiments stay

@@ -6,11 +6,11 @@ import numpy as np
 import pytest
 import torch
 
-from objectives.stimulus_prediction import StimulusPredictionHead, stimulus_loss
-from stimuli.alignment import (
+from foundational_train.objectives.stimulus_prediction import StimulusPredictionHead, stimulus_loss
+from foundational_train.stimuli.alignment import (
     align_stimuli, patch_stimulus_assignments, stimulus_at)
-from stimuli.extractors import list_extractors, load_or_extract
-from stimuli.schema import StimulusFeature
+from foundational_train.stimuli.extractors import list_extractors, load_or_extract
+from foundational_train.stimuli.schema import StimulusFeature
 
 
 def test_schema_roundtrip():

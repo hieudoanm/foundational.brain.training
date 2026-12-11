@@ -3,11 +3,13 @@ on:
   workflow_dispatch:
   push:
     branches: [master]
-    paths: ["datasets/**", "preprocessing/**", "training/**", "configs/**", ".github/workflows/mendeley-ingest.yml"]
+    paths: ["foundational-fetch/**", "foundational-set/**", "foundational-train/**", "configs/**", ".github/workflows/mendeley-ingest.yml"]
 jobs:
   ingest-preprocess-train:
     name: Mendeley end-to-end pipeline (19 runs)
     runs-on: ubuntu-latest
+    env:
+      PYTHONPATH: foundational-fetch:foundational-set:foundational-train:foundational-bench:foundational-report
     timeout-minutes: 360
     steps:
       - name: Checkout repository
@@ -25,11 +27,11 @@ jobs:
           key: mendeley-p3dfxmky46-v4-meg
       - name: Fetch MEG/BIDS files only
         run: |
-          .venv/bin/python -m datasets.cli fetch mendeley_p3dfxmky46 --yes \
+          .venv/bin/python -m foundational_fetch.cli fetch mendeley_p3dfxmky46 --yes \
             --include "*_meg.bin,*_meg.json,*channels.tsv,*events.tsv,*participants.tsv,*coordsystem.json,*dataset_description.json"
       - name: Validate downloaded files
         run: |
-          .venv/bin/python -m datasets.cli validate \
+          .venv/bin/python -m foundational_fetch.cli validate \
             data/mendeley_p3dfxmky46 --id mendeley_p3dfxmky46 \
             --out validation_mendeley.json || true
       - name: Discover MEG runs
@@ -46,8 +48,8 @@ jobs:
             name=$(basename "$f" _meg.bin)
             out="data/mendeley_p3dfxmky46/preprocessed/$name"
             echo "=== run $i: $f -> $out"
-            .venv/bin/python -m preprocessing "$f" "$out" \
-              --config preprocessing/configs/mendeley_baseline.yaml \
+            .venv/bin/python -m foundational_set "$f" "$out" \
+              --config foundational-set/foundational_set/configs/mendeley_baseline.yaml \
               || echo "PREPROCESS FAILED for $f (continuing)"
           done < meg_runs.txt
           {
@@ -66,7 +68,7 @@ jobs:
             [ -f "$d/meta.json" ] || continue
             name=$(basename "$d")
             echo "=== training on $name"
-            .venv/bin/python -m training.pretrain \
+            .venv/bin/python -m foundational_train.training.pretrain \
               --config configs/training/masked_reconstruction.yaml \
               --recording "$d" --out "runs/mendeley-$name" \
               || echo "TRAIN FAILED for $name (continuing)"

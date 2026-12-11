@@ -4,7 +4,7 @@ Deps: torch, numpy, zarr only. mne NOT required (input is a
 preprocessed run dir: meta.json + signals.zarr).
 
 ```python
-from inference.api import load_model, load_processor
+from foundational_train.inference.api import load_model, load_processor
 
 model = load_model("checkpoints/opm-xtiny.pt",
                    recording_meta=json.load(open("run/meta.json")))

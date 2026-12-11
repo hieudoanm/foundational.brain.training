@@ -1,0 +1,12 @@
+{
+  "dataset_id": "test_ds",
+  "fetched_at": "2026-12-11T13:10:38Z",
+  "files": [
+    {
+      "name": "f.bin",
+      "size_bytes": 10000,
+      "checksum_ok": null,
+      "resumed": false
+    }
+  ]
+}

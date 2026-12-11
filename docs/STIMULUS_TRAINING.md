@@ -26,7 +26,7 @@ Blocked: no registry dataset ships stimulus media. When `zenodo_8161058`
 (video) or a BIDS `stimuli/` dataset is preprocessed, run:
 
 ```
-python -m training.pretrain --config configs/training/stimulus_conditioned.yaml
+python -m foundational_train.training.pretrain --config configs/training/stimulus_conditioned.yaml
 ```
 
 via GitHub Actions per project policy (no heavy local runs).

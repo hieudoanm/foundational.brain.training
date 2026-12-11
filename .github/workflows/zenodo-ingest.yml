@@ -10,6 +10,8 @@ jobs:
   ingest:
     name: Fetch and validate ${{ inputs.dataset }}
     runs-on: ubuntu-latest
+    env:
+      PYTHONPATH: foundational-fetch:foundational-set:foundational-train:foundational-bench:foundational-report
     timeout-minutes: 240
     steps:
       - name: Checkout repository
@@ -22,10 +24,10 @@ jobs:
         run: uv sync --frozen
       - name: Fetch dataset
         run: |
-          .venv/bin/python -m datasets.cli fetch "${{ inputs.dataset }}" --yes
+          .venv/bin/python -m foundational_fetch.cli fetch "${{ inputs.dataset }}" --yes
       - name: Validate downloaded files
         run: |
-          .venv/bin/python -m datasets.cli validate \
+          .venv/bin/python -m foundational_fetch.cli validate \
             "data/${{ inputs.dataset }}" --id "${{ inputs.dataset }}" \
             --out "validation_${{ inputs.dataset }}.json" || true
       - name: Inventory

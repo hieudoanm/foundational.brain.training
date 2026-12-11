@@ -23,10 +23,10 @@ preprocessing/
 ## Reproduce the UCL run
 
 ```bash
-.venv/bin/python -m preprocessing \
+.venv/bin/python -m foundational_set \
   data/ucl_opm_auditory/extracted/auditory_OPM_stationary/sub-002/ses-001/meg \
   data/ucl_opm_auditory/preprocessed/run-001 \
-  --config preprocessing/configs/ucl_baseline.yaml
+  --config foundational-set/foundational_set/configs/ucl_baseline.yaml
 ```
 
 Result (2026-12-11): 95 ch × 80,976 samples @ 200 Hz, 50 windows of 8 s.

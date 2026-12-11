@@ -6,13 +6,13 @@ import numpy as np
 import pytest
 import torch
 
-from tokenizers.meg import build_meg_tokenizer, validate_meg_channels, SQUID_TYPES
-from tokenizers.eeg import build_eeg_tokenizer, validate_eeg_channels, EEGReferenceEmbed
-from tokenizers.ieeg import build_ieeg_tokenizer, validate_ieeg_contacts
-from tokenizers.fmri import build_fmri_tokenizer, validate_fmri_regions
-from tokenizers.fnirs import build_fnirs_tokenizer, validate_fnirs_channels
-from tokenizers.structural_mri import AnatomyTokenizer, validate_anatomy_regions
-from tokenizers.masking import collate
+from foundational_set.meg import build_meg_tokenizer, validate_meg_channels, SQUID_TYPES
+from foundational_set.eeg import build_eeg_tokenizer, validate_eeg_channels, EEGReferenceEmbed
+from foundational_set.ieeg import build_ieeg_tokenizer, validate_ieeg_contacts
+from foundational_set.fmri import build_fmri_tokenizer, validate_fmri_regions
+from foundational_set.fnirs import build_fnirs_tokenizer, validate_fnirs_channels
+from foundational_set.structural_mri import AnatomyTokenizer, validate_anatomy_regions
+from foundational_set.masking import collate
 
 
 def _batch(C=6, T=400, P=100):

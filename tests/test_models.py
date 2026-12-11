@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import torch
 
-from models.checkpoints import load_checkpoint, save_checkpoint
-from models.configuration import PRESETS, get_config
-from models.foundation_model import FoundationModel
+from foundational_train.models.checkpoints import load_checkpoint, save_checkpoint
+from foundational_train.models.configuration import PRESETS, get_config
+from foundational_train.models.foundation_model import FoundationModel
 
 
 def _model(preset="xtiny"):

@@ -10,14 +10,14 @@
 ## Commands (all real, in order)
 ```bash
 uv sync
-.venv/bin/python -m datasets.cli fetch ucl_opm_auditory --yes
+.venv/bin/python -m foundational_fetch.cli fetch ucl_opm_auditory --yes
 # extract zip, then:
-.venv/bin/python -m preprocessing <meg-dir> data/ucl_opm_auditory/preprocessed/run-001 \
-  --config preprocessing/configs/ucl_baseline.yaml
-.venv/bin/python -m training.pretrain \
+.venv/bin/python -m foundational_set <meg-dir> data/ucl_opm_auditory/preprocessed/run-001 \
+  --config foundational-set/foundational_set/configs/ucl_baseline.yaml
+.venv/bin/python -m foundational_train.training.pretrain \
   --config configs/training/masked_reconstruction.yaml \
   --recording data/ucl_opm_auditory/preprocessed/run-001 --out runs/<name>
-.venv/bin/python -m evaluation.run_benchmark \
+.venv/bin/python -m foundational_bench.run_benchmark \
   --recordings data/ucl_opm_auditory/preprocessed/run-001 \
   --backend classical --protocol within_participant \
   --task evoked_response --out eval_runs/<name>

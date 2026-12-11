@@ -8,10 +8,10 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from training.data_pipeline import (
+from foundational_train.training.data_pipeline import (
     leakage_check, load_recordings, participant_registry, split_by_participant)
-from training.sampling import WeightedWindowSampler
-from training.distributed import shard, all_reduce_mean, init_distributed
+from foundational_train.training.sampling import WeightedWindowSampler
+from foundational_train.training.distributed import shard, all_reduce_mean, init_distributed
 
 
 def _mk_rec(tmp_path: Path, name: str, pid: str, study: str,

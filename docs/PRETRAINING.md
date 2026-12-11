@@ -20,7 +20,7 @@ jsonl train log every `log_every` steps. Val loss on held-out tail windows
 
 ## Reproduce (pipeline validation — NOT a scientific result)
 ```
-python -m training.pretrain \
+python -m foundational_train.training.pretrain \
   --config configs/training/masked_reconstruction.yaml \
   --recording data/ucl_opm_auditory/preprocessed/run-001 \
   --out runs/exp-ucl-001

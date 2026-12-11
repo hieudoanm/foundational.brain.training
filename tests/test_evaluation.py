@@ -5,15 +5,15 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from evaluation.metrics import (
+from foundational_bench.metrics import (
     accuracy, auroc, balanced_accuracy, macro_f1, recall_at_k,
     regression_metrics, reconstruction_metrics, bootstrap_ci,
     aggregate_by_participant, wilcoxon_paired)
-from evaluation.splits import SPLIT_PROTOCOLS
-from evaluation.tasks import TASKS, runnable_tasks
-from evaluation.probes import train_linear_probe, evaluate_probe
-from evaluation.baselines import classical_features
-from training.data_pipeline import RecordingRef
+from foundational_bench.splits import SPLIT_PROTOCOLS
+from foundational_bench.tasks import TASKS, runnable_tasks
+from foundational_bench.probes import train_linear_probe, evaluate_probe
+from foundational_bench.baselines import classical_features
+from foundational_train.training.data_pipeline import RecordingRef
 
 
 def test_classification_metrics():

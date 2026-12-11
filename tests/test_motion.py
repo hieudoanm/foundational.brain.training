@@ -5,7 +5,7 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from preprocessing.motion import parse_motive_csv, save_motion
+from foundational_set.motion import parse_motive_csv, save_motion
 
 
 def _write_motive(path, n=5, hz=120.0):

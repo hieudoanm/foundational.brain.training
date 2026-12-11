@@ -38,7 +38,7 @@ their data requirements; scores appear only when a real checkpoint exists.
 
 ## Reproduce
 ```
-.venv/bin/python -m evaluation.run_benchmark \
+.venv/bin/python -m foundational_bench.run_benchmark \
   --recordings data/ucl_opm_auditory/preprocessed/run-001 \
   --backend classical --protocol within_participant \
   --task evoked_response --out eval_runs/<name>

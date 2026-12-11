@@ -1,6 +1,6 @@
 import pytest
 
-from datasets.registry.loader import (
+from foundational_fetch.registry.loader import (
     REQUIRED_FIELDS,
     RegistryError,
     get_dataset,

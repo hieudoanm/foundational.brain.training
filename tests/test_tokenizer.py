@@ -5,9 +5,9 @@ from __future__ import annotations
 import torch
 import pytest
 
-from tokenizers.masking import collate
-from tokenizers.opm_meg import OPMMegTokenizer, build_vocab, encode_sample, sample_from_meta
-from tokenizers.temporal import patchify
+from foundational_set.masking import collate
+from foundational_set.opm_meg import OPMMegTokenizer, build_vocab, encode_sample, sample_from_meta
+from foundational_set.temporal import patchify
 
 
 def _sample(C=6, T=400, sfreq_patch=100, seed=0, missing_geom=False):

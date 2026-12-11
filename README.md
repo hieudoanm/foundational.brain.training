@@ -16,22 +16,19 @@ benchmark suite → multimodal tokenisers → inference/release packaging →
 manuscript draft. **82 tests passing.** No trained release checkpoint
 yet — see `docs/RELEASE.md` for blockers (data licence, stimulus media).
 
-## Layout
-- `datasets/` — registry, downloaders, validators (Phase 02)
-- `preprocessing/` — ingest→QC→denoise→Zarr pipeline (Phase 03)
-- `datasets/schema/` — versioned recording schema (Phase 04)
-- `tokenizers/` — OPM + multimodal tokenisers (Phases 05, 11)
-- `models/`, `objectives/`, `training/` — architecture + pretraining (06–09)
-- `stimuli/` — stimulus feature extraction/alignment (08)
-- `evaluation/` — OPM NeuralBench (10)
-- `inference/`, `adapters/` — standalone inference + UBE adapter (12)
-- `research/` — manuscript draft, figures, tables, references (13)
+## Layout (neuroai-style monorepo)
+- `foundational-fetch/` — dataset registry, downloaders, validators
+- `foundational-set/` — preprocessing→Zarr pipeline, tokenisers, recording schema
+- `foundational-train/` — models, objectives, training, stimuli, inference, UBE adapter
+- `foundational-bench/` — OPM NeuralBench evaluation suite
+- `foundational-report/` — run QC + event alignment + HTML/JSON reports
+- `research/` — manuscript draft, figures, tables, references
 - `docs/` — all design/audit docs; `prompts/` kept local (gitignored)
+- `configs/`, `tests/`, `examples/` — shared configs, test suite, examples
 
-## Repo layout
-Per-package READMEs live in each top-level package directory (neuroai-style
-monorepo hygiene). See `CHANGELOG.md`, `CONTRIBUTING.md`, `THIRD_PARTY.md`,
-`examples/`.
+Each `foundational-*` dir is a self-contained subproject (README inside).
+Packages are imported as `foundational_fetch`, `foundational_set`, ... —
+add the subproject dirs to `PYTHONPATH` (pytest does this automatically).
 
 ## Quickstart
 ```bash

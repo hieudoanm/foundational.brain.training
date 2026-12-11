@@ -1,6 +1,6 @@
 # OPM Metadata Schema
 
-`meta.json` (written next to `signals.zarr` by `python -m preprocessing`)
+`meta.json` (written next to `signals.zarr` by `python -m foundational_set`)
 is the canonical per-recording metadata record. All fields are JSON;
 numpy types are converted. Unknown values are `null`, never guessed.
 

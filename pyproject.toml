@@ -23,9 +23,17 @@ build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
 packages = [
-    "datasets", "preprocessing", "tokenizers", "models",
-    "objectives", "training", "evaluation", "stimuli",
-    "inference", "adapters",
+    "foundational-fetch/foundational_fetch",
+    "foundational-set/foundational_set",
+    "foundational-train/foundational_train",
+    "foundational-bench/foundational_bench",
+    "foundational-report/foundational_report",
+]
+
+[tool.pytest.ini_options]
+pythonpath = [
+    "foundational-fetch", "foundational-set", "foundational-train",
+    "foundational-bench", "foundational-report",
 ]
 
 [dependency-groups]

@@ -65,7 +65,7 @@ tokens, mask = tok(batch)
 
 UCL run-001 window 0 → **1520 tokens** (95 ch × 16 patches) × d=128,
 all valid. Figure: `data/ucl_opm_auditory/tokenizer_viz.png`
-(regenerate: `python -m tokenizers.viz_tokens <preprocessed_dir>`).
+(regenerate: `python -m foundational_set.viz_tokens <preprocessed_dir>`).
 
 ## Tests
 

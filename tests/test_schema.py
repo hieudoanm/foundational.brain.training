@@ -6,7 +6,7 @@ import json
 
 import pytest
 
-from datasets.schema import (
+from foundational_set.schema import (
     ChannelMetadata,
     DatasetReference,
     Event,
@@ -17,13 +17,13 @@ from datasets.schema import (
     SensorMetadata,
     SpatialTransform,
 )
-from datasets.schema.bids import (
+from foundational_set.schema.bids import (
     channels_from_tsv,
     events_from_tsv,
     participant_from_json,
     transforms_from_coordsystem,
 )
-from datasets.schema.convert import from_preprocessing_dir
+from foundational_set.schema.convert import from_preprocessing_dir
 
 
 def _mini_recording() -> NeuralRecording:

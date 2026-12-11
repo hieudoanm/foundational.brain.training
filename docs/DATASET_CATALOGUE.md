@@ -70,7 +70,7 @@ Registry: `datasets/registry/datasets.yaml` (schema-checked by
    empty-room + processed OPM); needs format verification first.
 
 **Not yet ready:** `zenodo_8161058` and `zenodo_11126593` — formats
-unverified; run `datasets validate` after download before any training.
+unverified; run `python -m foundational_fetch.cli validate` after download before any training.
 
 **Corpus-level caveat:** even combined, public OPM-MEG is ~50 subjects /
 low hundreds of hours — far below Meta's 1.6k h MEG slice. Plan for

@@ -32,15 +32,15 @@ sibling sidecar (`*_meg.json`, `channels.tsv`).
 
 ```bash
 # inspect a downloaded dataset
-.venv/bin/python -m datasets.cli validate data/ucl_opm_auditory \
+.venv/bin/python -m foundational_fetch.cli validate data/ucl_opm_auditory \
     --id ucl_opm_auditory --out datasets/manifests/ucl_opm_auditory.validation.json
 
 # resolve remote files without downloading
-.venv/bin/python -m datasets.cli resolve zenodo_11126593
+.venv/bin/python -m foundational_fetch.cli resolve zenodo_11126593
 
 # download (dry-run first; --yes required above 5 GiB)
-.venv/bin/python -m datasets.cli fetch mendeley_p3dfxmky46 --dry-run
-.venv/bin/python -m datasets.cli fetch mendeley_p3dfxmky46 --yes
+.venv/bin/python -m foundational_fetch.cli fetch mendeley_p3dfxmky46 --dry-run
+.venv/bin/python -m foundational_fetch.cli fetch mendeley_p3dfxmky46 --yes
 ```
 
 ## Per-dataset validation checklist (run after download)

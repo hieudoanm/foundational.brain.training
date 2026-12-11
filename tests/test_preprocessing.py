@@ -9,10 +9,10 @@ import numpy as np
 import pytest
 import zarr
 
-from preprocessing.config import FilterConfig, PreprocessConfig
-from preprocessing import qc
-from preprocessing.metadata import bad_channels_from_sidecar, split_channel_name
-from preprocessing.pipeline import run_pipeline
+from foundational_set.config import FilterConfig, PreprocessConfig
+from foundational_set import qc
+from foundational_set.metadata import bad_channels_from_sidecar, split_channel_name
+from foundational_set.pipeline import run_pipeline
 
 
 def _make_raw(n_sensors=4, sfreq=200.0, n_times=1600, seed=0):

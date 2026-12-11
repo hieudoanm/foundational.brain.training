@@ -16,7 +16,7 @@
   `meta.json → dev_head_t` (`null` when absent).
 - Missing head→MRI / MRI→MNI305 transforms are reported as `null`, never
   assumed identity. Supply `-trans.fif` files to populate them
-  (`preprocessing.coordinates.head_to_mri` / `mri_to_mni305`).
+  (`foundational_set.coordinates.head_to_mri` / `mri_to_mni305`).
 - `positions.tsv` sidecar values (Px..Pz in mm, Ox..Oz unit direction) are
   preserved raw in `meta.json → sidecars.positions`; their declared frame
   comes from `coordsystem.json` when present — UCL ships none, so the frame

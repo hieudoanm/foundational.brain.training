@@ -3,7 +3,7 @@ import pytest
 
 mne = pytest.importorskip("mne")
 
-from datasets.validators.inspect import inspect_file, validate_dataset
+from foundational_fetch.validators.inspect import inspect_file, validate_dataset
 
 
 def _write_fif(path, sfreq=200.0, n_channels=8, n_times=400):

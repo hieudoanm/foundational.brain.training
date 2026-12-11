@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from datasets.downloaders.base import (
+from foundational_fetch.downloaders.base import (
     ConsentRequired,
     DownloadError,
     RemoteFile,
@@ -124,7 +124,7 @@ def test_fetch_all_writes_manifest(http_root):
     assert len(results) == 1
     manifest = json.loads((root.parent / "manifests" / "test_ds.json").read_text()) if False else None
     # manifest dir is fixed inside the package; check via write_manifest path
-    from datasets.downloaders.base import MANIFEST_DIR
+    from foundational_fetch.downloaders.base import MANIFEST_DIR
 
     manifest = json.loads((MANIFEST_DIR / "test_ds.json").read_text())
     assert manifest["dataset_id"] == "test_ds"
