@@ -1,13 +1,13 @@
-name: mendeley-ingest-and-validate
+name: mendeley-ingest-preprocess-train
 on:
   workflow_dispatch:
   push:
     branches: [master]
-    paths: ["datasets/**", ".github/workflows/mendeley-ingest.yml"]
+    paths: ["datasets/**", "preprocessing/**", "training/**", "configs/**", ".github/workflows/mendeley-ingest.yml"]
 jobs:
-  ingest:
+  ingest-preprocess-train:
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    timeout-minutes: 360
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5
@@ -15,9 +15,7 @@ jobs:
           python-version: "3.12"
       - name: Install deps
         run: uv sync --frozen
-      - name: Resolve file listing (dry-run, no download)
-        run: .venv/bin/python -m datasets.cli resolve mendeley_p3dfxmky46 --limit 300
-      - name: Fetch MEG/BIDS files only (~subset of 10.4GB listing)
+      - name: Fetch MEG/BIDS files only
         run: |
           .venv/bin/python -m datasets.cli fetch mendeley_p3dfxmky46 --yes \
             --include "*_meg.bin,*_meg.json,*channels.tsv,*events.tsv,*participants.tsv,*coordsystem.json,*dataset_description.json"
@@ -26,16 +24,45 @@ jobs:
           .venv/bin/python -m datasets.cli validate \
             data/mendeley_p3dfxmky46 --id mendeley_p3dfxmky46 \
             --out validation_mendeley.json || true
-      - name: Summarize what was fetched
+      - name: Discover MEG runs
+        id: runs
         run: |
-          find data/mendeley_p3dfxmky46 -type f | wc -l
-          du -sh data/mendeley_p3dfxmky46
-          ls data/mendeley_p3dfxmky46 | head -30
-      - name: Upload validation report
+          find data/mendeley_p3dfxmky46 -name "*_meg.bin" | sort > meg_runs.txt
+          wc -l meg_runs.txt
+          cat meg_runs.txt
+      - name: Preprocess each MEG run (notch baseline)
+        run: |
+          i=0
+          while read -r f; do
+            i=$((i+1))
+            run_dir=$(dirname "$f")
+            out="data/mendeley_p3dfxmky46/preprocessed/run-$(printf %03d $i)"
+            echo "=== run $i: $run_dir -> $out"
+            .venv/bin/python -m preprocessing "$run_dir" "$out" \
+              --config preprocessing/configs/ucl_baseline.yaml \
+              || echo "PREPROCESS FAILED for $run_dir (continuing)"
+          done < meg_runs.txt
+      - name: Masked-reconstruction training per preprocessed run
+        run: |
+          for d in data/mendeley_p3dfxmky46/preprocessed/run-*/; do
+            [ -f "$d/meta.json" ] || continue
+            name=$(basename "$d")
+            echo "=== training on $name"
+            .venv/bin/python -m training.pretrain \
+              --config configs/training/masked_reconstruction.yaml \
+              --recording "$d" --out "runs/mendeley-$name" \
+              || echo "TRAIN FAILED for $name (continuing)"
+          done
+      - name: Upload artifacts (checkpoints, manifests, meta, validation)
         uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: mendeley-validation
+          name: mendeley-pipeline-results
           path: |
             validation_mendeley.json
-            data/mendeley_p3dfxmky46/manifest.json
+            meg_runs.txt
+            data/mendeley_p3dfxmky46/preprocessed/*/meta.json
+            runs/**/checkpoint*.pt
+            runs/**/encoder*.pt
+            runs/**/run_manifest.json
+            runs/**/train_log.jsonl

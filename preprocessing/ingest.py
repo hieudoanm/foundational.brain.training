@@ -40,9 +40,30 @@ def find_recording(path: str | Path) -> Path:
     return candidates[0]
 
 
+def _bids_root(path: Path) -> Path | None:
+    """Walk up from ``path`` to the BIDS dataset root (dataset_description.json)."""
+    for parent in [path, *path.parents]:
+        if (parent / "dataset_description.json").exists():
+            return parent
+    return None
+
+
 def load_raw(path: str | Path, preload: bool = True) -> mne.io.BaseRaw:
-    """Open a recording with MNE auto-detection, verbose errors only."""
+    """Open a recording with MNE auto-detection, verbose errors only.
+
+    BIDS-OPM ``*_meg.bin`` files are routed through
+    ``mne.io.read_raw_bids`` — plain ``read_raw`` cannot parse them.
+    ``read_raw_bids`` accepts a path inside the dataset and infers
+    sub-/ses-/task-/run- from it.
+    """
     path = find_recording(path)
+    if path.suffix.lower() == ".bin":
+        root = _bids_root(path)
+        if root is not None:
+            raw = mne.io.read_raw_bids(
+                str(path.parent), verbose="error", preload=preload)
+            raw._preprocessing_source = str(path)
+            return raw
     raw = mne.io.read_raw(path, preload=preload, verbose="error")
     raw._preprocessing_source = str(path)  # provenance breadcrumb
     return raw
