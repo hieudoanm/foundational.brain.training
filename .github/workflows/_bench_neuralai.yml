@@ -37,10 +37,10 @@ jobs:
       - name: Install neuralbench
         run: |
           uv pip install neuralbench
-          # neuralbench pulls a torchvision built against a different torch —
-          # pin the matching CPU pair or torchvision::nms is missing at runtime
+          # neuralbench pulls CUDA/default torch-ecosystem wheels — pin the
+          # matching CPU builds or torchvision::nms / libcudart are missing
           uv pip install --index-url https://download.pytorch.org/whl/cpu \
-            "torch==2.15.0+cpu" "torchvision==0.29.2+cpu"
+            "torch==2.15.0+cpu" "torchvision==0.29.2+cpu" "torchaudio==2.11.1+cpu"
       - name: Download train artifact
         uses: actions/download-artifact@v4
         with:
