@@ -75,11 +75,10 @@ class OPMModel:
         device = device or ("cuda" if torch.cuda.is_available() else "cpu")
         ckpt = torch.load(str(path), map_location="cpu", weights_only=False)
         meta = ckpt.get("release_metadata", {})
-        model = load_checkpoint(str(path))
         # rebuild tokenizer from checkpoint config + recording channel meta
         tok_cfg = ckpt.get("tokenizer_config", {})
         tokenizer = _build_tokenizer(tok_cfg, recording_meta)
-        model.tokenizer = tokenizer
+        model = load_checkpoint(str(path), tokenizer=tokenizer)
         return cls(model, tokenizer, str(path), device, meta)
 
     # ---------------------------------------------------------- encode

@@ -186,6 +186,13 @@ def main(argv=None) -> int:
         "recording": str(args.recording) if args.recording else None,
         "data_config": str(args.data_config) if args.data_config else None,
         "n_params": n_params, "device": device,
+        "tokenizer_vocabs": {
+            "type_vocab": tokenizer.type_vocab,
+            "axis_vocab": tokenizer.axis_vocab,
+            "modality_vocab": tokenizer.modality_vocab,
+            "patch_samples": tokenizer.patch_samples,
+            "d_model": tokenizer.d_model,
+        },
         "participants": sorted({r.participant_id for r in multi_refs})
         if multi_refs else None,
         "registry": {p: [r.path for r in rs]
