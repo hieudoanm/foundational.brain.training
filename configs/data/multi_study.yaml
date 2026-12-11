@@ -1,0 +1,17 @@
+# Phase 09: multi-study pretraining data config.
+# Currently only ONE public OPM-MEG recording is preprocessed (UCL sub-002
+# run-001, ~22.5 h-equiv? no — 50 windows x 8 s = 400 s). Multi-study
+# pretraining is structurally supported but data-starved until more
+# registry datasets are downloaded/preprocessed.
+recordings:
+  - path: data/ucl_opm_auditory/preprocessed/run-001
+    study_id: ucl_opm_auditory
+    weight: 1.0
+split:
+  mode: participant        # participant | study  (window-level holdout refused)
+  val_fraction: 0.2
+  seed: 0
+sampling:
+  strategy: weighted       # weight * n_windows per recording
+training:
+  distributed: false       # set true + torchrun for multi-GPU (GH Actions)

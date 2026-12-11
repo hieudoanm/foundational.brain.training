@@ -95,21 +95,25 @@ def main(argv=None) -> int:
     # evoked_response available task: reconstruct stimulus-locked average as
     # an unsupervised "label" — target = mean window in train set; evaluate
     # per-window correlation to the train mean (retrieval-style sanity).
-    tr_sigs = []
+    # recordings have variable channel counts — compute the reference mean
+    # per recording, never across recordings
+    tr_by_rec = {}
     for path, wi in split.train[:200]:
         for wii, sig in _windows_array(path):
             if wii == wi:
-                tr_sigs.append(sig)
+                tr_by_rec.setdefault(path, []).append(sig)
                 break
-    train_mean = np.mean(tr_sigs, axis=0)
+    train_means = {p: np.mean(v, axis=0) for p, v in tr_by_rec.items() if v}
 
     from foundational_bench.metrics import reconstruction_metrics, bootstrap_ci
     per_win = {"pearson_r": [], "mse": []}
     for path, wi in split.val:
+        mean = train_means.get(path)
+        if mean is None:
+            continue
         for wii, sig in _windows_array(path):
             if wii == wi:
-                m = reconstruction_metrics(train_mean.ravel(),
-                                           sig.ravel())
+                m = reconstruction_metrics(mean.ravel(), sig.ravel())
                 per_win["pearson_r"].append(m["pearson_r"])
                 per_win["mse"].append(m["mse"])
                 break

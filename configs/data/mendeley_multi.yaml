@@ -1,0 +1,14 @@
+# Multi-study pretraining config — Mendeley stepping dataset.
+# Glob expands to every successfully preprocessed ds_* run.
+recordings:
+  - path: "data/mendeley_p3dfxmky46/preprocessed/ds_*"
+    study_id: mendeley_stepping
+    weight: 1.0
+split:
+  mode: participant      # 3 participants -> ~1 held out for val
+  val_fraction: 0.34
+  seed: 0
+sampling:
+  strategy: weighted
+training:
+  distributed: false

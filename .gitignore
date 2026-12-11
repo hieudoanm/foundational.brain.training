@@ -6,7 +6,7 @@ __pycache__/
 .DS_Store
 
 # Data (licence-restricted / large; never push)
-data/
+/data/
 datasets/data/
 *.zip
 *.fif
