@@ -1,0 +1,11 @@
+name: Zenodo — Video Telemetry + Wearable MEG (O'Neill et al.)
+# zenodo_8161058 — "Dataset: Combining video telemetry and wearable MEG for
+# naturalistic imaging" (7.25 GB, video_meg_1.10.zip)
+on:
+  workflow_dispatch:
+jobs:
+  fetch:
+    uses: ./.github/workflows/_fetch.yml
+    with:
+      dataset: zenodo_8161058
+      unzip_to: extracted

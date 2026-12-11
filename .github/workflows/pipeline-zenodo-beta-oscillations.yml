@@ -1,0 +1,11 @@
+name: Zenodo — Beta-Band OPM-MEG Neurodevelopment (Rier et al. 2024)
+# zenodo_11126593 — "Tracking the neurodevelopmental trajectory of beta band
+# oscillations with OPM-MEG", eLife 13:RP94561, doi:10.7554/eLife.94561
+on:
+  workflow_dispatch:
+jobs:
+  fetch:
+    uses: ./.github/workflows/_fetch.yml
+    with:
+      dataset: zenodo_11126593
+      unzip_to: extracted
