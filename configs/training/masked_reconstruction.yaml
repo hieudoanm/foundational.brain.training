@@ -9,7 +9,9 @@ ckpt_every: 100
 val_every: 50
 val_windows: 5
 val_batches: 4
-loss: mse
+loss: huber
+window_overlap: 0.5
+spike_loss: 100.0
 amp: true
 masking:
   ratio: 0.75

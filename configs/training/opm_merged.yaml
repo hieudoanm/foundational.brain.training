@@ -4,12 +4,14 @@ meg_only: true
 batch_size: 8
 grad_accum: 1
 grad_clip: 1.0
-max_steps: 2000
+max_steps: 5000
 log_every: 20
 ckpt_every: 250
 val_every: 100
 val_batches: 8
-loss: mse
+loss: huber
+window_overlap: 0.5
+spike_loss: 100.0
 amp: true
 masking:
   ratio: 0.75

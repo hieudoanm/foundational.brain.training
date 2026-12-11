@@ -32,21 +32,32 @@ LOGGER = logging.getLogger("pretrain")
 _MAG_TYPES = {"mag", "grad", "ref_meg"}
 
 
-def load_windows(recording_dir: str | Path, meg_only: bool = True):
-    """Yield (signals (C,T), meta_channels, window_idx) per window."""
+def load_windows(recording_dir: str | Path, meg_only: bool = True,
+                 stride_frac: float = 1.0):
+    """Yield (signals (C,T), meta_channels, window_idx, start_s) per window.
+
+    ``stride_frac`` < 1 overlaps windows (e.g. 0.5 = 50% overlap) and yields
+    more samples per recording; ``start_s`` is the window's onset in seconds,
+    used for stimulus alignment.
+    """
     d = Path(recording_dir)
     meta = json.loads((d / "meta.json").read_text())
     data = zarr.open_group(str(d / "signals.zarr"))["data"]
     w = meta["windows"]
     win_n = w["samples_per_window"]
+    fs = float(meta.get("sfreq") or meta.get("output_sfreq") or 200.0)
+    stride = max(1, int(round(win_n * stride_frac)))
     chans = meta["channels"]
     keep = [i for i, c in enumerate(chans)
             if (not meg_only) or c.get("type") in _MAG_TYPES]
     chans = [chans[i] for i in keep]
     arr = np.asarray(data[keep, :])
-    for wi in range(w["n_windows"]):
-        seg = arr[:, wi * win_n : (wi + 1) * win_n]
-        yield torch.from_numpy(np.ascontiguousarray(seg, dtype=np.float32)), chans, wi
+    wi = 0
+    for st in range(0, arr.shape[1] - win_n + 1, stride):
+        seg = arr[:, st : st + win_n]
+        yield (torch.from_numpy(np.ascontiguousarray(seg, dtype=np.float32)),
+               chans, wi, st / fs)
+        wi += 1
 
 
 def make_tokenizer(meta_channels, cfg) -> OPMMegTokenizer:
@@ -97,7 +108,8 @@ def main(argv=None) -> int:
     np.random.seed(args.seed)
 
     meg_only = cfg.get("meg_only", True)
-    pool: dict[str, list] = {}          # recording path -> [(sig, chans, wi)]
+    stride_frac = 1.0 - float(cfg.get("window_overlap", 0.0))
+    pool: dict[str, list] = {}          # recording path -> [(sig, chans, wi, start_s)]
     val_pool: dict[str, list] = {}
     sampler = None
     multi_refs = None
@@ -127,9 +139,12 @@ def main(argv=None) -> int:
             refs, {r.participant_id for r in train_refs},
             {r.participant_id for r in val_refs})
         for r in refs:
-            ws = list(load_windows(r.path, meg_only=meg_only))
+            ws = list(load_windows(r.path, meg_only=meg_only,
+                                   stride_frac=stride_frac))
             (val_pool if r in val_refs else pool)[r.path] = ws
-        sampler = WeightedWindowSampler(train_refs, seed=args.seed)
+        sampler = WeightedWindowSampler(
+            train_refs, seed=args.seed,
+            window_counts=[len(pool[r.path]) for r in train_refs])
         multi_refs = refs
         # union channel metadata for a shared tokenizer vocab
         meg_channels = []
@@ -144,7 +159,8 @@ def main(argv=None) -> int:
     else:
         if args.recording is None:
             raise SystemExit("need --recording or --data-config")
-        wins = list(load_windows(args.recording, meg_only=meg_only))
+        wins = list(load_windows(args.recording, meg_only=meg_only,
+                                 stride_frac=stride_frac))
         n_val = int(cfg.get("val_windows", max(1, len(wins) // 10)))
         train_idx = list(range(0, len(wins) - n_val))
         val_idx = list(range(len(wins) - n_val, len(wins)))
@@ -258,10 +274,8 @@ def main(argv=None) -> int:
         if rec_path not in _stim_info_cache:
             meta = json.loads((Path(rec_path) / "meta.json").read_text())
             fs = float(meta.get("sfreq") or meta.get("output_sfreq") or 200.0)
-            w = meta["windows"]
             _stim_info_cache[rec_path] = (
                 stim_series.get(rec_path),
-                w["samples_per_window"] / fs,
                 tokenizer.patch_samples / fs)
         return _stim_info_cache[rec_path]
 
@@ -272,12 +286,12 @@ def main(argv=None) -> int:
         tg = np.zeros((B_b, C_b * P_b, D), np.float32)
         ms = np.zeros((B_b, C_b * P_b), dtype=bool)
         p_off = (np.arange(P_b) + 0.5)
-        for b, (_sig, _ch, wi, rec) in enumerate(items):
-            series, win_s, patch_s = _rec_stim(rec)
+        for b, (_sig, _ch, _wi, start_s, rec) in enumerate(items):
+            series, patch_s = _rec_stim(rec)
             if series is None:
                 continue
             times, feats = series
-            neural = wi * win_s + p_off * patch_s
+            neural = start_s + p_off * patch_s
             t_feat, valid = patch_targets(
                 times, feats, neural, stim_delay, stim_offset)
             blk = tg[b].reshape(C_b, P_b, D)
@@ -309,13 +323,13 @@ def main(argv=None) -> int:
             for _ in range(bs):
                 ri, wi = sampler.sample()
                 ref = sampler.refs[ri]
-                sig, chans, _ = pool[ref.path][wi]
-                batch_items.append((sig, chans, wi, ref.path))
+                sig, chans, w_i, s_s = pool[ref.path][wi]
+                batch_items.append((sig, chans, w_i, s_s, ref.path))
         if not args.data_config:
             rec = list(pool)[0]
             batch_items = [(*it, rec) for it in batch_items]
         samples = []
-        for sig, chans, wi, _rec in batch_items:
+        for sig, chans, wi, _ss, _rec in batch_items:
             samples.append(encode_sample(
                 sample_from_meta(sig, chans, window_idx=wi), tokenizer))
         batch = {k: v.to(device) for k, v in collate(samples).items()}
@@ -344,6 +358,16 @@ def main(argv=None) -> int:
             sched.step()
             opt.zero_grad(set_to_none=True)
         step += 1
+        spike_thresh = float(cfg.get("spike_loss", 100.0))
+        if float(metrics["loss"]) > spike_thresh:
+            batch_desc = [{"rec": Path(rec).name, "start_s": round(float(ss), 2)}
+                          for _sig, _ch, _wi, ss, rec in batch_items]
+            LOGGER.warning("loss spike %.4g at step %d: %s",
+                           metrics["loss"], step, batch_desc)
+            with log_path.open("a") as f:
+                f.write(json.dumps({"step": step, "spike": True,
+                                    "loss": metrics["loss"],
+                                    "batch": batch_desc}) + "\n")
         if step % int(cfg.get("log_every", 10)) == 0:
             rec = {"step": step, "loss": metrics["loss"], "cos": metrics["cosine"],
                    "lr": sched.get_last_lr()[0], "n_masked": metrics["n_masked"]}
@@ -370,7 +394,7 @@ def main(argv=None) -> int:
                         val_items.extend(ws[: int(cfg.get("val_batches", 4))])
                 else:
                     val_items = [pool[list(pool)[0]][int(i)] for i in val_idx]
-                for sig, chans, wi in val_items[: int(cfg.get("val_batches", 4))]:
+                for sig, chans, wi, _ss in val_items[: int(cfg.get("val_batches", 4))]:
                     s = {k: v.to(device) for k, v in
                          collate([encode_sample(sample_from_meta(sig, chans, window_idx=wi), tokenizer)]).items()}
                     with torch.autocast("cuda", dtype=torch.bfloat16, enabled=amp):
