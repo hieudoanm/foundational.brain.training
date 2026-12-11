@@ -9,3 +9,15 @@ jobs:
     with:
       dataset: zenodo_8161058
       unzip_to: extracted
+  set:
+    uses: ./.github/workflows/_set.yml
+    needs: fetch
+    with:
+      dataset: zenodo_8161058
+      config: foundational-set/foundational_set/configs/video_meg_baseline.yaml
+      find_pattern: "*_meg.bin"
+  report:
+    uses: ./.github/workflows/_report.yml
+    needs: set
+    with:
+      dataset: zenodo_8161058
