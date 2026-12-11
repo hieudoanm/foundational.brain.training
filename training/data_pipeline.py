@@ -59,23 +59,30 @@ def _participant_id(recording_dir: Path) -> str:
 def load_recordings(recording_dirs: list[str | Path],
                     study_ids: list[str] | None = None,
                     weights: list[float] | None = None) -> list[RecordingRef]:
-    """Index recordings; study_ids/weights optional parallel lists."""
+    """Index recordings; study_ids/weights optional parallel lists to the
+    CONFIG entries. Paths may contain glob patterns — each match inherits
+    its entry's study_id/weight."""
+    import glob as _glob
     refs = []
     for i, rd in enumerate(recording_dirs):
-        d = Path(rd)
-        meta = json.loads((d / "meta.json").read_text())
-        w = meta["windows"]
-        refs.append(RecordingRef(
-            path=str(d),
-            study_id=(study_ids[i] if study_ids else
-                      (meta.get("study_id") or d.parent.parent.name)),
-            participant_id=_participant_id(d),
-            n_windows=int(w["n_windows"]),
-            duration_s=float(meta.get("duration_s", w["n_windows"]
-                                      * w.get("window_s", 8.0))),
-            channels=len([c for c in meta["channels"]
-                          if c.get("type") in _MAG_TYPES]),
-            weight=(weights[i] if weights else 1.0)))
+        pat = str(rd)
+        matches = (sorted(_glob.glob(pat))
+                   if any(c in pat for c in "*?[") else [pat])
+        for m in matches:
+            d = Path(m)
+            meta = json.loads((d / "meta.json").read_text())
+            w = meta["windows"]
+            refs.append(RecordingRef(
+                path=str(d),
+                study_id=(study_ids[i] if study_ids else
+                          (meta.get("study_id") or d.parent.parent.name)),
+                participant_id=_participant_id(d),
+                n_windows=int(w["n_windows"]),
+                duration_s=float(meta.get("duration_s", w["n_windows"]
+                                          * w.get("window_s", 8.0))),
+                channels=len([c for c in meta["channels"]
+                              if c.get("type") in _MAG_TYPES]),
+                weight=(weights[i] if weights else 1.0)))
     return refs
 
 

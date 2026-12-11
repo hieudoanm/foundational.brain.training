@@ -1,4 +1,4 @@
-name: mendeley-ingest-preprocess-train
+name: Mendeley Stepping — Ingest, Preprocess, Pretrain
 on:
   workflow_dispatch:
   push:
@@ -6,11 +6,14 @@ on:
     paths: ["datasets/**", "preprocessing/**", "training/**", "configs/**", ".github/workflows/mendeley-ingest.yml"]
 jobs:
   ingest-preprocess-train:
+    name: Mendeley end-to-end pipeline (19 runs)
     runs-on: ubuntu-latest
     timeout-minutes: 360
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v5
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Python + uv
+        uses: astral-sh/setup-uv@v5
         with:
           python-version: "3.12"
       - name: Install deps

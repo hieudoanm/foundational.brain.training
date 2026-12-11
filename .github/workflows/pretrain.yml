@@ -1,4 +1,4 @@
-name: masked-reconstruction-pipeline-validation
+name: UCL Pipeline Validation (fetch → preprocess → pretrain)
 on:
   workflow_dispatch:
   push:
@@ -15,11 +15,14 @@ on:
 
 jobs:
   ucl-pipeline-experiment:
+    name: UCL end-to-end pipeline (xtiny, 200 steps)
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v5
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Python + uv
+        uses: astral-sh/setup-uv@v5
         with:
           python-version: "3.12"
       - name: Install deps

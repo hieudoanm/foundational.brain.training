@@ -1,4 +1,4 @@
-name: zenodo-ingest-validate
+name: Zenodo Dataset Ingest + Validate
 on:
   workflow_dispatch:
     inputs:
@@ -8,11 +8,14 @@ on:
         default: "zenodo_11126593"
 jobs:
   ingest:
+    name: Fetch and validate ${{ inputs.dataset }}
     runs-on: ubuntu-latest
     timeout-minutes: 240
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v5
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Python + uv
+        uses: astral-sh/setup-uv@v5
         with:
           python-version: "3.12"
       - name: Install deps
