@@ -1,22 +1,37 @@
 # Phase 08: masked reconstruction + stimulus-conditioned distillation.
-# Requires a recording whose study provides stimulus media + events.
-# UCL auditory has events but NO stimulus media — blocked until a
-# stimulus-bearing dataset (or extracted feature store) is preprocessed.
+# A recording opts in by having <run>/stimulus_features.npz (times+features)
+# or an explicit recordings[].stimulus_features path in the data config.
+meg_only: true
+batch_size: 4
+grad_accum: 1
+grad_clip: 1.0
+max_steps: 200
+log_every: 10
+ckpt_every: 100
+val_every: 50
+val_windows: 5
+val_batches: 4
+loss: mse
+amp: true
+masking:
+  ratio: 0.75
+  strategy: random
+  block_size: 4
+  generator_seed: 0
 model:
-  size: xtiny
-dataset:
-  recordings:
-    - data/ucl_opm_auditory/preprocessed/run-001   # placeholder; needs stimulus features
+  preset: xtiny
+tokenizer:
+  patch_samples: 100
+  d_model: 128
+optim:
+  lr: 1.2e-3
+  weight_decay: 0.05
+  betas: [0.9, 0.95]
+  pct_start: 0.1
 stimulus:
-  extractor: wav2vec2-bert-2.0        # or llama-3.2-3b-text / dinov2-large
-  feature_cache: data/features
-  response_delay_s: 0.1               # neural response latency, tune per study
+  weight: 0.5                # stimulus loss weight vs masked-recon loss
+  metric: cosine+mse         # cosine | mse | cosine+mse
+  response_delay_s: 0.1      # neural response latency
   clock_offset_s: 0.0
-  weight: 0.5                         # stimulus loss weight vs masked-recon loss
-training:
-  steps: 200
-  batch_size: 4
-  mask_ratio: 0.75
-  lr: 1.0e-4
-  seed: 0
-  out: runs/stimulus-001
+  head_hidden: null          # defaults to d_model
+  # feature_file: data/features/x.npz   # single-recording fallback only

@@ -30,6 +30,7 @@ class RecordingRef:
     duration_s: float
     channels: int
     weight: float = 1.0          # sampling weight (inverse-frequency usable)
+    stimulus_features: str | None = None  # optional .npz feature series
 
 
 def _participant_id(recording_dir: Path) -> str:
@@ -58,7 +59,9 @@ def _participant_id(recording_dir: Path) -> str:
 
 def load_recordings(recording_dirs: list[str | Path],
                     study_ids: list[str] | None = None,
-                    weights: list[float] | None = None) -> list[RecordingRef]:
+                    weights: list[float] | None = None,
+                    stimulus_features: list[str | None] | None = None
+                    ) -> list[RecordingRef]:
     """Index recordings; study_ids/weights optional parallel lists to the
     CONFIG entries. Paths may contain glob patterns — each match inherits
     its entry's study_id/weight."""
@@ -82,7 +85,9 @@ def load_recordings(recording_dirs: list[str | Path],
                                           * w.get("window_s", 8.0))),
                 channels=len([c for c in meta["channels"]
                               if c.get("type") in _MAG_TYPES]),
-                weight=(weights[i] if weights else 1.0)))
+                weight=(weights[i] if weights else 1.0),
+                stimulus_features=(stimulus_features[i]
+                                   if stimulus_features else None)))
     return refs
 
 

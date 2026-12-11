@@ -73,14 +73,17 @@ def extract_video_features(
 
     # fps is part of the stimulus identity so different samplings don't collide
     stim_id = f"{video_path.name}|fps={sample_fps}"
+    eff = {"fps": float(sample_fps)}
 
-    def _run() -> np.ndarray:
+    def _run() -> tuple[np.ndarray, dict]:
         import torch
         processor, model, dev = _load_dinov2(model_id, device)
         frames, times = [], []
         for t, fr in _iter_sampled_frames(video_path, sample_fps):
             times.append(t)
             frames.append(fr)
+        if len(times) > 1:
+            eff["fps"] = float(1.0 / np.median(np.diff(times)))
         feats = []
         with torch.no_grad():
             for i in range(0, len(frames), batch_size):
@@ -90,12 +93,15 @@ def extract_video_features(
                 out = model(**inputs)
                 # CLS token of last hidden state
                 feats.append(out.last_hidden_state[:, 0].float().cpu().numpy())
-        return np.concatenate(feats) if feats else np.zeros((0, 1024), np.float32)
+        feats = np.concatenate(feats) if feats else np.zeros((0, 1024), np.float32)
+        return feats, {"fps": eff["fps"], "n_frames": int(len(times))}
 
     features, path = load_or_extract(cache_dir, stim_id, extractor, _run)
-    # effective fps = n_frames / video_duration; recover from meta fps via
-    # uniform sampling — store actual count implicitly in features.shape[0]
-    import imageio.v3 as iio
-    duration = iio.immeta(str(video_path)).get("duration")
-    fps_eff = features.shape[0] / float(duration) if duration else sample_fps
-    return features, float(fps_eff), path
+    # on cache hit, recover fps from stored meta
+    try:
+        import json as _json
+        meta = _json.loads(np.load(path)["meta"])
+        eff["fps"] = float(meta.get("fps", sample_fps))
+    except Exception:
+        pass
+    return features, eff["fps"], path

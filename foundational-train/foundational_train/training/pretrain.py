@@ -76,7 +76,7 @@ def _forward_loss(model, tokenizer, batch, mask_cfg, loss_name):
     enc = model.encode_tokens(tok_for_enc, visible)
     recon = model.decoder(enc, masked_pos, visible)
     loss, metrics = reconstruction_loss(recon, targets, masked_pos, tok_mask, loss_name)
-    return loss, metrics
+    return loss, metrics, enc, tok_mask
 
 
 def main(argv=None) -> int:
@@ -115,7 +115,8 @@ def main(argv=None) -> int:
         refs = load_recordings(
             [r["path"] for r in recs],
             study_ids=[r.get("study_id") for r in recs],
-            weights=[r.get("weight") for r in recs])
+            weights=[r.get("weight") for r in recs],
+            stimulus_features=[r.get("stimulus_features") for r in recs])
         sp = dcfg.get("split", {})
         tr_i, va_i = split_by_participant(
             refs, float(sp.get("val_fraction", 0.2)), args.seed,
@@ -164,9 +165,46 @@ def main(argv=None) -> int:
     LOGGER.info("model %s: %d params on %s; %d train / %d val windows",
                 mc.get("preset"), n_params, device, len(train_idx), len(val_idx))
 
+    # --- stimulus-conditioned objective (Phase 08), optional ---
+    stim_cfg = cfg.get("stimulus") or {}
+    stim_head = None
+    stim_series: dict = {}
+    stim_delay = float(stim_cfg.get("response_delay_s", 0.0))
+    stim_offset = float(stim_cfg.get("clock_offset_s", 0.0))
+    stim_weight = float(stim_cfg.get("weight", 0.5))
+    if stim_cfg:
+        from foundational_train.objectives.stimulus_prediction import (
+            StimulusPredictionHead, stimulus_loss)
+        from foundational_train.stimuli.runtime import (
+            feature_path_for, load_feature_series, patch_targets)
+        rec_paths = ([r.path for r in multi_refs] if multi_refs
+                     else [str(args.recording)])
+        expl = ({r.path: r.stimulus_features for r in multi_refs}
+                if multi_refs else
+                {str(args.recording): stim_cfg.get("feature_file")})
+        for rp in rec_paths:
+            p = feature_path_for(rp, expl.get(rp))
+            if p is not None:
+                stim_series[rp] = load_feature_series(p)
+        if not stim_series:
+            raise SystemExit(
+                "stimulus configured but no feature series found "
+                "(expected <run>/stimulus_features.npz or "
+                "recordings[].stimulus_features / stimulus.feature_file)")
+        stim_dim = next(iter(stim_series.values()))[1].shape[1]
+        stim_head = StimulusPredictionHead(
+            model.config.encoder.dim, stim_dim,
+            hidden=stim_cfg.get("head_hidden")).to(device)
+        LOGGER.info("stimulus head: d_model->%d, %d recordings with features",
+                    stim_dim, len(stim_series))
+
+
     opt_cfg = cfg.get("optim", {})
     lr = float(opt_cfg.get("lr", model.config.lr))
-    opt = torch.optim.AdamW(model.parameters(), lr=lr,
+    trainable = list(model.parameters())
+    if stim_head is not None:
+        trainable += list(stim_head.parameters())
+    opt = torch.optim.AdamW(trainable, lr=lr,
                             weight_decay=float(opt_cfg.get("weight_decay", 0.05)),
                             betas=tuple(opt_cfg.get("betas", [0.9, 0.95])))
     total_steps = args.steps or int(cfg.get("max_steps", 200))
@@ -210,6 +248,40 @@ def main(argv=None) -> int:
     }
     write_run_manifest(args.out, manifest)
 
+    # per-recording stimulus timing info, lazily cached
+    _stim_info_cache: dict = {}
+
+    def _rec_stim(rec_path):
+        if rec_path not in _stim_info_cache:
+            meta = json.loads((Path(rec_path) / "meta.json").read_text())
+            fs = float(meta.get("sfreq") or meta.get("output_sfreq") or 200.0)
+            w = meta["windows"]
+            _stim_info_cache[rec_path] = (
+                stim_series.get(rec_path),
+                w["samples_per_window"] / fs,
+                tokenizer.patch_samples / fs)
+        return _stim_info_cache[rec_path]
+
+    def _batch_stim(items, C_b, P_b):
+        """-> (targets (B,C*P,D) float32 np, mask (B,C*P) bool np)."""
+        B_b = len(items)
+        D = stim_dim
+        tg = np.zeros((B_b, C_b * P_b, D), np.float32)
+        ms = np.zeros((B_b, C_b * P_b), dtype=bool)
+        p_off = (np.arange(P_b) + 0.5)
+        for b, (_sig, _ch, wi, rec) in enumerate(items):
+            series, win_s, patch_s = _rec_stim(rec)
+            if series is None:
+                continue
+            times, feats = series
+            neural = wi * win_s + p_off * patch_s
+            t_feat, valid = patch_targets(
+                times, feats, neural, stim_delay, stim_offset)
+            blk = tg[b].reshape(C_b, P_b, D)
+            blk[:] = t_feat[None, :, :]
+            ms[b].reshape(C_b, P_b)[:] = valid[None, :]
+        return tg, ms
+
     model.train()
     step = 0
     rng = np.random.default_rng(args.seed)
@@ -219,19 +291,6 @@ def main(argv=None) -> int:
     order_all = (rng.permutation(train_idx)
                  if not args.data_config else [])
     pos = 0
-
-    def _draw_batch():
-        """Return list of (sig, chans, wi) for one batch."""
-        if args.data_config:
-            out = []
-            for _ in range(bs):
-                ri, wi = sampler.sample()
-                r = multi_refs[ri] if False else None
-                # sampler indexes into train_refs order; recover via refs
-                out.append(None)
-            return out
-        idx = order_all[pos:pos + bs]
-        return [pool[list(pool)[0]][int(i)] for i in idx]
 
     while step < total_steps:
         if not args.data_config:
@@ -248,18 +307,36 @@ def main(argv=None) -> int:
                 ri, wi = sampler.sample()
                 ref = sampler.refs[ri]
                 sig, chans, _ = pool[ref.path][wi]
-                batch_items.append((sig, chans, wi))
+                batch_items.append((sig, chans, wi, ref.path))
+        if not args.data_config:
+            rec = list(pool)[0]
+            batch_items = [(*it, rec) for it in batch_items]
         samples = []
-        for sig, chans, wi in batch_items:
+        for sig, chans, wi, _rec in batch_items:
             samples.append(encode_sample(
                 sample_from_meta(sig, chans, window_idx=wi), tokenizer))
         batch = {k: v.to(device) for k, v in collate(samples).items()}
 
         with torch.autocast("cuda", dtype=torch.bfloat16, enabled=amp):
-            loss, metrics = _forward_loss(model, tokenizer, batch, mask_cfg, loss_name)
-        (loss / accum).backward()
+            loss, metrics, enc, tok_mask = _forward_loss(
+                model, tokenizer, batch, mask_cfg, loss_name)
+            total = loss
+            if stim_head is not None:
+                C_b = batch["signals"].shape[1]
+                P_b = batch["signals"].shape[2] // tokenizer.patch_samples
+                st, sm = _batch_stim(batch_items, C_b, P_b)
+                st = torch.from_numpy(st).to(device)
+                sm = torch.from_numpy(sm).to(device) & tok_mask
+                pred = stim_head(enc)
+                sloss, smet = stimulus_loss(
+                    pred, st, sm, stim_cfg.get("metric", "cosine+mse"))
+                total = loss + stim_weight * sloss
+                metrics = {**metrics, "stim_loss": smet["loss"],
+                           "stim_cos": smet["cos_dist"],
+                           "n_stim": smet["n_stim"]}
+        (total / accum).backward()
         if (step + 1) % accum == 0:
-            torch.nn.utils.clip_grad_norm_(model.parameters(), clip)
+            torch.nn.utils.clip_grad_norm_(trainable, clip)
             opt.step()
             sched.step()
             opt.zero_grad(set_to_none=True)
@@ -267,12 +344,18 @@ def main(argv=None) -> int:
         if step % int(cfg.get("log_every", 10)) == 0:
             rec = {"step": step, "loss": metrics["loss"], "cos": metrics["cosine"],
                    "lr": sched.get_last_lr()[0], "n_masked": metrics["n_masked"]}
+            if "stim_loss" in metrics:
+                rec.update(stim_loss=metrics["stim_loss"],
+                           stim_cos=metrics["stim_cos"],
+                           n_stim=metrics["n_stim"])
             LOGGER.info("step %d loss %.4f cos %.3f lr %.2e", step, rec["loss"], rec["cos"], rec["lr"])
             with log_path.open("a") as f:
                 f.write(json.dumps(rec) + "\n")
         if step % int(cfg.get("ckpt_every", 100)) == 0:
             save_training_checkpoint(args.out, model=model, optimizer=opt,
-                                     scheduler=sched, epoch=0, step=step, metrics=metrics)
+                                     scheduler=sched, epoch=0, step=step, metrics=metrics,
+                                     extra={"stim_head": stim_head.state_dict()
+                                            if stim_head is not None else None})
 
         if step % int(cfg.get("val_every", 50)) == 0 or step == total_steps:
             model.eval()
@@ -288,7 +371,7 @@ def main(argv=None) -> int:
                     s = {k: v.to(device) for k, v in
                          collate([encode_sample(sample_from_meta(sig, chans, window_idx=wi), tokenizer)]).items()}
                     with torch.autocast("cuda", dtype=torch.bfloat16, enabled=amp):
-                        _, vm = _forward_loss(model, tokenizer, s, mask_cfg, loss_name)
+                        _, vm, _, _ = _forward_loss(model, tokenizer, s, mask_cfg, loss_name)
                     vlosses.append(vm["loss"])
             val = float(np.mean(vlosses)) if vlosses else float("nan")
             LOGGER.info("val loss %.4f", val)
@@ -298,11 +381,16 @@ def main(argv=None) -> int:
                 best_val = val
                 save_training_checkpoint(args.out, model=model, optimizer=opt,
                                          scheduler=sched, epoch=0, step=step,
-                                         metrics={"val_loss": val}, extra={"best": True})
+                                         metrics={"val_loss": val},
+                                         extra={"best": True,
+                                                "stim_head": stim_head.state_dict()
+                                                if stim_head is not None else None})
             model.train()
 
     save_training_checkpoint(args.out, model=model, optimizer=opt, scheduler=sched,
-                             epoch=0, step=step, metrics={"final": True})
+                             epoch=0, step=step, metrics={"final": True},
+                             extra={"stim_head": stim_head.state_dict()
+                                    if stim_head is not None else None})
     manifest["finished"] = time.time()
     manifest["best_val_loss"] = best_val
     write_run_manifest(args.out, manifest)

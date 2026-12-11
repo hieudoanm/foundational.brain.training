@@ -65,12 +65,19 @@ def load_or_extract(cache_dir: str | Path, stimulus_id: str, extractor: str,
     if path.exists():
         z = np.load(path)
         return z["features"], path
-    features = np.asarray(extractor_fn(), dtype=np.float32)
+    out = extractor_fn()
+    extra_meta = {}
+    if isinstance(out, tuple):
+        features, extra_meta = out
+    else:
+        features = out
+    features = np.asarray(features, dtype=np.float32)
     if features.ndim == 1:
         features = features[None, :]
     path.parent.mkdir(parents=True, exist_ok=True)
     meta = {"stimulus_id": stimulus_id, "extractor": extractor,
-            "extractor_version": spec["version"], "dim": int(features.shape[-1])}
+            "extractor_version": spec["version"], "dim": int(features.shape[-1]),
+            **extra_meta}
     np.savez_compressed(path, features=features, meta=json.dumps(meta))
     return features, path
 
