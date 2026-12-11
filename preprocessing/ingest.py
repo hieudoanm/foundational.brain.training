@@ -30,7 +30,8 @@ def find_recording(path: str | Path) -> Path:
         for p in sorted(path.rglob("*"))
         if p.is_file()
         and p.suffix.lower() in {".fif", ".bin", ".con", ".bdf", ".vhdr", ".ds"}
-        and "derivatives" not in p.parts
+        and not ("derivatives" in p.parts
+                 and not (p.parent / "channels.tsv").exists())
     ]
     if len(candidates) != 1:
         raise ValueError(

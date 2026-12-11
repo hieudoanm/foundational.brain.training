@@ -48,9 +48,10 @@ def _participant_id(recording_dir: Path) -> str:
     meta_p = d / "meta.json"
     if meta_p.exists():
         meta = json.loads(meta_p.read_text())
-        pid = meta.get("participant_id") or meta.get("subject")
+        pid = (meta.get("ids") or {}).get("participant_id") \
+            or meta.get("participant_id") or meta.get("subject")
         if pid:
-            return str(pid)
+            return f"sub-{pid}" if not str(pid).startswith("sub-") else str(pid)
     # deterministic fallback: hash of absolute path so reruns are stable
     return "unknown-" + hashlib.sha256(str(d.resolve()).encode()).hexdigest()[:8]
 

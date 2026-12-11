@@ -197,6 +197,25 @@ def run_pipeline(raw_path: str | Path, out_dir: str | Path, config: PreprocessCo
             "config": config.provenance_dict(),
         }
     )
+    # OptiTrack/Motive head-motion sidecar (BIDS mot/ dir, if present)
+    base = Path(raw_path)
+    base = base if base.is_dir() else base.parent
+    mot_dir = base.parent / "mot" if (base.parent / "mot").is_dir() \
+        else base / "mot"
+    if mot_dir.is_dir():
+        mots = sorted(mot_dir.glob("*_eul_world.csv")) or             sorted(mot_dir.glob("*.csv"))
+        if mots:
+            from .motion import parse_motive_csv, save_motion
+            motion = parse_motive_csv(mots[0])
+            save_motion(out_dir / "motion.npz", motion)
+            meta["motion"] = {"file": mots[0].name,
+                              "rigid_body": motion["rigid_body"],
+                              "frame_rate_hz": motion["frame_rate_hz"],
+                              "n_frames": int(len(motion["time_s"])),
+                              "coordinate_space": motion["coordinate_space"]}
+            step("motion", file=mots[0].name,
+                 body=motion["rigid_body"], hz=motion["frame_rate_hz"])
+
     (out_dir / "meta.json").write_text(json.dumps(meta, indent=2, default=_json_default) + "\n")
     return {"out_dir": str(out_dir), "n_channels": int(data.shape[0]),
             "n_times": int(n_times), "sfreq": float(sfreq)}

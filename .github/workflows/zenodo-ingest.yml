@@ -1,0 +1,39 @@
+name: zenodo-ingest-validate
+on:
+  workflow_dispatch:
+    inputs:
+      dataset:
+        description: "registry id (zenodo_11126593 | zenodo_8161058)"
+        required: true
+        default: "zenodo_11126593"
+jobs:
+  ingest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+      - name: Install deps
+        run: uv sync --frozen
+      - name: Fetch dataset
+        run: |
+          .venv/bin/python -m datasets.cli fetch "${{ inputs.dataset }}" --yes
+      - name: Validate downloaded files
+        run: |
+          .venv/bin/python -m datasets.cli validate \
+            "data/${{ inputs.dataset }}" --id "${{ inputs.dataset }}" \
+            --out "validation_${{ inputs.dataset }}.json" || true
+      - name: Inventory
+        run: |
+          find "data/${{ inputs.dataset }}" -type f | sed 's/.*\.//' | sort | uniq -c | sort -rn | head -20
+          du -sh "data/${{ inputs.dataset }}"
+      - name: Upload validation report
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: zenodo-${{ inputs.dataset }}-validation
+          path: |
+            validation_${{ inputs.dataset }}.json
+            data/${{ inputs.dataset }}/manifest.json

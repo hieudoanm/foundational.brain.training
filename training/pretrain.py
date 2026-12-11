@@ -82,7 +82,10 @@ def _forward_loss(model, tokenizer, batch, mask_cfg, loss_name):
 def main(argv=None) -> int:
     p = argparse.ArgumentParser()
     p.add_argument("--config", type=Path, required=True)
-    p.add_argument("--recording", type=Path, required=True)
+    p.add_argument("--recording", type=Path, default=None,
+                   help="single preprocessed run dir")
+    p.add_argument("--data-config", type=Path, default=None,
+                   help="configs/data/*.yaml for multi-study training")
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--steps", type=int, default=None)
     p.add_argument("--seed", type=int, default=0)
@@ -93,12 +96,62 @@ def main(argv=None) -> int:
     torch.manual_seed(args.seed)
     np.random.seed(args.seed)
 
-    wins = list(load_windows(args.recording, meg_only=cfg.get("meg_only", True)))
-    n_val = int(cfg.get("val_windows", max(1, len(wins) // 10)))
-    train_idx = list(range(0, len(wins) - n_val))
-    val_idx = list(range(len(wins) - n_val, len(wins)))
-    meta = json.loads((args.recording / "meta.json").read_text())
-    meg_channels = [c for c in meta["channels"] if c.get("type") in _MAG_TYPES]
+    meg_only = cfg.get("meg_only", True)
+    pool: dict[str, list] = {}          # recording path -> [(sig, chans, wi)]
+    val_pool: dict[str, list] = {}
+    sampler = None
+    multi_refs = None
+    train_idx = val_idx = None
+
+    if args.data_config is not None:
+        from training.data_pipeline import (
+            leakage_check, load_recordings, participant_registry,
+            split_by_participant)
+        from training.sampling import WeightedWindowSampler
+        dcfg = yaml.safe_load(args.data_config.read_text())
+        recs = dcfg.get("recordings", [])
+        if not recs:
+            raise SystemExit("data config has no recordings")
+        refs = load_recordings(
+            [r["path"] for r in recs],
+            study_ids=[r.get("study_id") for r in recs],
+            weights=[r.get("weight") for r in recs])
+        sp = dcfg.get("split", {})
+        tr_i, va_i = split_by_participant(
+            refs, float(sp.get("val_fraction", 0.2)), args.seed,
+            sp.get("mode", "participant"))
+        train_refs = [refs[i] for i in tr_i]
+        val_refs = [refs[i] for i in va_i]
+        warns = leakage_check(
+            refs, {r.participant_id for r in train_refs},
+            {r.participant_id for r in val_refs})
+        for r in refs:
+            ws = list(load_windows(r.path, meg_only=meg_only))
+            (val_pool if r in val_refs else pool)[r.path] = ws
+        sampler = WeightedWindowSampler(train_refs, seed=args.seed)
+        multi_refs = refs
+        # union channel metadata for a shared tokenizer vocab
+        meg_channels = []
+        for r in refs:
+            m = json.loads((Path(r.path) / "meta.json").read_text())
+            meg_channels += [c for c in m["channels"]
+                             if c.get("type") in _MAG_TYPES]
+        train_idx = ["multi"]; val_idx = ["multi"]
+        LOGGER.info("multi-study: %d recordings, %d train / %d val refs, "
+                    "leakage warnings: %s", len(refs), len(train_refs),
+                    len(val_refs), warns or "none")
+    else:
+        if args.recording is None:
+            raise SystemExit("need --recording or --data-config")
+        wins = list(load_windows(args.recording, meg_only=meg_only))
+        n_val = int(cfg.get("val_windows", max(1, len(wins) // 10)))
+        train_idx = list(range(0, len(wins) - n_val))
+        val_idx = list(range(len(wins) - n_val, len(wins)))
+        pool[str(args.recording)] = wins
+        meta = json.loads((args.recording / "meta.json").read_text())
+        meg_channels = [c for c in meta["channels"]
+                        if c.get("type") in _MAG_TYPES]
+
     tokenizer = make_tokenizer(meg_channels, cfg)
     mc = cfg["model"]
     model = FoundationModel.from_preset(
@@ -130,11 +183,22 @@ def main(argv=None) -> int:
     args.out.mkdir(parents=True, exist_ok=True)
     manifest = {
         "config": cfg, "seed": args.seed, "git_commit": git_commit(),
-        "recording": str(args.recording), "n_params": n_params,
-        "device": device,
-        "split": {"train_windows": train_idx, "val_windows": val_idx,
-                  "note": "time-block holdout; single participant — pipeline validation only"},
-        "n_train_windows": len(train_idx), "n_val_windows": len(val_idx),
+        "recording": str(args.recording) if args.recording else None,
+        "data_config": str(args.data_config) if args.data_config else None,
+        "n_params": n_params, "device": device,
+        "participants": sorted({r.participant_id for r in multi_refs})
+        if multi_refs else None,
+        "registry": {p: [r.path for r in rs]
+                     for p, rs in participant_registry(multi_refs).items()}
+        if multi_refs else None,
+        "split": {"train_windows": len(train_idx), "val_windows": len(val_idx),
+                  "mode": "participant" if args.data_config else "time-block",
+                  "note": "participant-level holdout" if args.data_config
+                  else "time-block holdout; single participant — pipeline validation only"},
+        "n_train_windows": (sum(len(v) for v in pool.values())
+                            if args.data_config else len(train_idx)),
+        "n_val_windows": (sum(len(v) for v in val_pool.values())
+                          if args.data_config else len(val_idx)),
         "started": time.time(),
     }
     write_run_manifest(args.out, manifest)
@@ -145,18 +209,43 @@ def main(argv=None) -> int:
     best_val = float("inf")
     log_path = args.out / "train_log.jsonl"
 
-    order_all = rng.permutation(train_idx)
+    order_all = (rng.permutation(train_idx)
+                 if not args.data_config else [])
     pos = 0
+
+    def _draw_batch():
+        """Return list of (sig, chans, wi) for one batch."""
+        if args.data_config:
+            out = []
+            for _ in range(bs):
+                ri, wi = sampler.sample()
+                r = multi_refs[ri] if False else None
+                # sampler indexes into train_refs order; recover via refs
+                out.append(None)
+            return out
+        idx = order_all[pos:pos + bs]
+        return [pool[list(pool)[0]][int(i)] for i in idx]
+
     while step < total_steps:
-        if pos + bs > len(order_all):
-            order_all = rng.permutation(train_idx)
-            pos = 0
-        idx = order_all[pos : pos + bs]
-        pos += bs
+        if not args.data_config:
+            if pos + bs > len(order_all):
+                order_all = rng.permutation(train_idx)
+                pos = 0
+            idx = order_all[pos : pos + bs]
+            pos += bs
+            batch_items = [pool[list(pool)[0]][int(i)] for i in idx]
+        else:
+            # sampler.sample() -> (idx into train_refs, window_idx)
+            batch_items = []
+            for _ in range(bs):
+                ri, wi = sampler.sample()
+                ref = sampler.refs[ri]
+                sig, chans, _ = pool[ref.path][wi]
+                batch_items.append((sig, chans, wi))
         samples = []
-        for i in idx:
-            sig, chans, wi = wins[int(i)]
-            samples.append(encode_sample(sample_from_meta(sig, chans, window_idx=wi), tokenizer))
+        for sig, chans, wi in batch_items:
+            samples.append(encode_sample(
+                sample_from_meta(sig, chans, window_idx=wi), tokenizer))
         batch = {k: v.to(device) for k, v in collate(samples).items()}
 
         with torch.autocast("cuda", dtype=torch.bfloat16, enabled=amp):
@@ -182,8 +271,13 @@ def main(argv=None) -> int:
             model.eval()
             vlosses = []
             with torch.no_grad():
-                for i in val_idx[: int(cfg.get("val_batches", 4))]:
-                    sig, chans, wi = wins[int(i)]
+                val_items = []
+                if args.data_config:
+                    for path, ws in val_pool.items():
+                        val_items.extend(ws[: int(cfg.get("val_batches", 4))])
+                else:
+                    val_items = [pool[list(pool)[0]][int(i)] for i in val_idx]
+                for sig, chans, wi in val_items[: int(cfg.get("val_batches", 4))]:
                     s = {k: v.to(device) for k, v in
                          collate([encode_sample(sample_from_meta(sig, chans, window_idx=wi), tokenizer)]).items()}
                     with torch.autocast("cuda", dtype=torch.bfloat16, enabled=amp):
