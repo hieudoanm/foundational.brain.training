@@ -35,7 +35,12 @@ jobs:
       - name: Install deps
         run: uv sync --frozen
       - name: Install neuralbench
-        run: uv pip install neuralbench
+        run: |
+          uv pip install neuralbench
+          # neuralbench pulls a torchvision built against a different torch —
+          # pin the matching CPU pair or torchvision::nms is missing at runtime
+          uv pip install --index-url https://download.pytorch.org/whl/cpu \
+            "torch==2.15.0+cpu" "torchvision==0.29.2+cpu"
       - name: Download train artifact
         uses: actions/download-artifact@v4
         with:
