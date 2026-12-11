@@ -1,0 +1,3265 @@
+{
+  "key": "Universal Brain Model",
+  "doi": null,
+  "doi_link": null,
+  "title": "Universal Brain Model: a unified architecture to scale with human brain activity",
+  "authors": [
+    "Hubert Banville",
+    "Stéphane D'ascoli",
+    "Simon Dahan",
+    "Julien Gadonneix",
+    "Bruno Aristimunha",
+    "Yohann Benchetrit",
+    "Pierre Guetschel",
+    "Jérémy Rapin",
+    "Marlène Careil",
+    "Jarod Lévy",
+    "Saarang Panchavati",
+    "Antoine Ratouchniak",
+    "Linnea Evanson",
+    "Lucy Zhang",
+    "Elisa Cascardi",
+    "Katelyn Begany",
+    "Teon Brooks",
+    "Josephine Raugel",
+    "Sophia Houhamdi",
+    "Corentin Bel",
+    "Andrea Santos Revilla",
+    "Cédric Rommel",
+    "Bhargav Kowshik",
+    "Juan Cobos Álvarez",
+    "Cuong Trinh Manh",
+    "Duc Quoc",
+    "Nguyen",
+    "Julie Bonnaire",
+    "Pierre Bourdillon",
+    "Christophe Pallier",
+    "Thomas Moreau",
+    "Arnaud Delorme",
+    "Jean-Rémi King"
+  ],
+  "year": null,
+  "journal": null,
+  "volume": null,
+  "issue": null,
+  "pages": null,
+  "kind": null,
+  "abstract_text": "Human brain activity can be recorded with a variety of devices to resolve, down to the millisecond and the sub-millimeter scales, the unfolding of neural processes. This technical diversity has led clinical and cognitive neuroscience to a scattered set of practices, datasets and models. Here, we introduce Universal Brain Model, the first foundation model to unify five major modalities of human brain recording: electroencephalography (EEG), magnetoencephalography (MEG), intracranial EEG (iEEG), functional MRI (fMRI), and functional near-infrared spectroscopy (fNIRS). We trained a single architecture on more than 100,000 hours of recordings from over 35,000 individuals, using both self-supervised and supervised learning. We compare it with 60 foundation and task-specific models on NeuralBench, a benchmark we here extend to all five devices with 74 cognitive, physiological and clinical tasks. Universal Brain Model obtains the highest overall score on every device and is in the top-3 on 73 % of task-device pairs. It outperforms highly specialized architectures on competitive tasks such as epileptic seizure detection or image and text decoding. Performance improves regularly with model size and pretraining compute on all five devices, demonstrating the scalability of this approach. We make the training code, the weights of smaller versions of Universal Brain Model and NeuralBench publicly available to accelerate progress in cognitive and clinical neuroscience.",
+  "cited_by": null,
+  "md_file": "Universal Brain Model.md",
+  "pdf_file": "Universal Brain Model.pdf",
+  "references": [
+    {
+      "authors": [
+        "Alexandre Abraham",
+        "Fabian Pedregosa",
+        "Michael Eickenberg",
+        "Philippe Gervais",
+        "Andreas Mueller",
+        "Jean Kossaifi"
+      ],
+      "title": "Alexandre Gramfort, Bertrand Thirion, and Gaël Varoquaux. Machine learning for neuroimaging with scikit-learn",
+      "container": "Frontiers in neuroinformatics",
+      "year": "2014",
+      "doi": null
+    },
+    {
+      "authors": [
+        "Ghislain Emily J Allen",
+        "Yihan St-Yves",
+        "Jesse L Wu",
+        "Jacob S Breedlove",
+        "Logan T Prince",
+        "Matthias Dowdle",
+        "Brad Nau",
+        "Franco Caron",
+        "Ian Pestilli",
+        "Charest"
+      ],
+      "title": "A massive 7T fMRI dataset to bridge cognitive neuroscience and artificial intelligence",
+      "container": "Nature Neuroscience",
+      "year": "2022",
+      "doi": "10.1038/s41593-021-00962-x"
+    },
+    {
+      "authors": [
+        "Hamdi Altaheri",
+        "Ghulam Muhammad",
+        "Mansour Alsulaiman"
+      ],
+      "title": "Physics-informed attention temporal convolutional network for EEG-based motor imagery classification",
+      "container": "IEEE Transactions on Industrial Informatics",
+      "year": "2023",
+      "doi": "10.1109/TII.2022.3197419"
+    },
+    {
+      "authors": [
+        "Diego Alvarez-Estevez",
+        "Roselyne Rijsman"
+      ],
+      "title": "Haaglanden Medisch Centrum sleep staging database",
+      "container": "PhysioNet",
+      "year": "2022",
+      "doi": null
+    },
+    {
+      "authors": [],
+      "title": null,
+      "container": "Benchmarking large-scale pretraining and across-animal transfer in multi-region neural recordings",
+      "year": "2026",
+      "doi": null
+    },
+    {
+      "authors": [
+        "Richard Antonello",
+        "Aditya Vaidya",
+        "Alexander Huth"
+      ],
+      "title": "Scaling laws for language encoding models in fMRI",
+      "container": "Advances in Neural Information Processing Systems",
+      "year": "2023",
+      "doi": null
+    },
+    {
+      "authors": [
+        "Pietro Aricò",
+        "Fabio Aloise",
+        "Francesca Schettini",
+        "Serenella Salinari",
+        "Donatella Mattia",
+        "Febo Cincotti"
+      ],
+      "title": "Influence of P300 latency jitter on event related potential-based brain-computer interface performance",
+      "container": "Journal of Neural Engineering",
+      "year": "2014",
+      "doi": "10.1088/1741-2560/11/3/035008"
+    },
+    {
+      "authors": [],
+      "title": null,
+      "container": "Mother of all BCI Benchmarks",
+      "year": null,
+      "doi": null
+    },
+    {
+      "authors": [
+        "Bruno Aristimunha",
+        "Dung Truong",
+        "Pierre Guetschel",
+        "Yahya Seyed",
+        "Isabelle Shirazi",
+        "Guyon",
+        "R Alexandre",
+        "Michael P Franco",
+        "Aviv Milham",
+        "Scott Dotan",
+        "Alexandre Makeig",
+        "Gramfort"
+      ],
+      "title": "EEG foundation challenge: From cross-task to cross-subject EEG decoding",
+      "container": "Advances in Neural Information Processing Systems (Competition Track), 2025b",
+      "year": null,
+      "doi": null
+    },
+    {
+      "authors": [
+        "Bruno Aristimunha",
+        "Pierre Guetschel",
+        "Martin Wimpff",
+        "Lukas Gemein",
+        "Cedric Rommel",
+        "Hubert Banville",
+        "Maciej Sliwowski",
+        "Daniel Wilson",
+        "Simon Brandt",
+        "Théo Gnassounou",
+        "Joseph Paillard",
+        "Aman Srivastava",
+        "Bruna Junqueira Lopes",
+        "Sara Sedlar",
+        "Sarthak Tayal",
+        "Young Truong",
+        "Julien Gadonneix",
+        "Adam Mounir",
+        "Zhibo Zhang",
+        "Anton Soloviev",
+        "Qing Li",
+        "Raghav Rathi",
+        "Vandit Shah",
+        "Arthur",
+        "Mahir Jain",
+        "Bhargav Kowshik",
+        "Yiheng Li"
+      ],
+      "title": "Braindecode: toolbox for decoding raw electrophysiological brain data with deep learning models",
+      "container": "Zenodo",
+      "year": "2026",
+      "doi": "10.5281/zenodo.8214376"
+    },
+    {
+      "authors": [
+        "Mehdi Azabou",
+        "Vinam Arora",
+        "Venkataramana Ganesh",
+        "Ximeng Mao",
+        "Santosh Nachimuthu",
+        "Michael Mendelson",
+        "Blake Richards",
+        "Matthew Perich",
+        "Guillaume Lajoie",
+        "Eva Dyer"
+      ],
+      "title": "A unified, scalable framework for neural population decoding",
+      "container": "Advances in Neural Information Processing Systems",
+      "year": "2023",
+      "doi": null
+    },
+    {
+      "authors": [
+        "Mehdi Azabou",
+        "Krystal Xuejing Pan",
+        "Vinam Arora",
+        "Ian Jarratt Knight",
+        "Eva L Dyer",
+        "Blake Aaron Richards"
+      ],
+      "title": "Multi-session, multi-task neural decoding from distinct cell-types and brain regions",
+      "container": "International Conference on Learning Representations",
+      "year": "2025",
+      "doi": null
+    },
+    {
+      "authors": [],
+      "title": null,
+      "container": "Scaling laws for decoding images from brain activity",
+      "year": "2025",
+      "doi": null
+    },
+    {
+      "authors": [],
+      "title": null,
+      "container": "NeuralBench: A unifying framework to benchmark NeuroAI models",
+      "year": "2026",
+      "doi": null
+    },
+    {
+      "authors": [
+        "Alexandre Barachant",
+        "Stéphane Bonnet",
+        "Marco Congedo",
+        "Christian Jutten"
+      ],
+      "title": "Multiclass brain-computer interface classification by Riemannian geometry",
+      "container": "IEEE Transactions on Biomedical Engineering",
+      "year": "2012",
+      "doi": "10.1109/TBME.2011.2172210"
+    },
+    {
+      "authors": [
+        "Adrien Bardes",
+        "Quentin Garrido",
+        "Jean Ponce",
+        "Xinlei Chen",
+        "Michael Rabbat",
+        "Yann Lecun",
+        "Mahmoud Assran",
+        "Nicolas Ballas"
+      ],
+      "title": "Revisiting Feature Prediction for Learning Visual Representations from Video",
+      "container": "Transactions on Machine Learning Research",
+      "year": "2024",
+      "doi": null
+    },
+    {
+      "authors": [
+        "Konstantinos Barmpas",
+        "Na Lee",
+        "Dimitrios Chalatsis",
+        "William Raftery",
+        "Yannis Panagakis",
+        "Dimitrios A Adamos",
+        "Nikolaos Laskaris",
+        "Alexandros Koliousis",
+        "Dario Farina",
+        "Stefanos Zafeiriou"
+      ],
+      "title": "NeuroRVQ: Multi-scale biosignal tokenization for generative foundation models",
+      "container": "Advances in Neural Information Processing Systems",
+      "year": "2026",
+      "doi": null
+    },
+    {
+      "authors": [],
+      "title": null,
+      "container": "Seamless: Multilingual expressive and streaming speech translation",
+      "year": "2023",
+      "doi": null
+    },
+    {
+      "authors": [],
+      "title": null,
+      "container": "Courtois project on neuronal modelling -mario dataset",
+      "year": "2024",
+      "doi": null
+    },
+    {
+      "authors": [
+        "Alim Louis Benabid",
+        "Thomas Costecalde",
+        "Andrey Eliseyev",
+        "Guillaume Charvet",
+        "Alexandre Verney",
+        "Serpil Karakas",
+        "Michael Foerster",
+        "Aurélien Lambert",
+        "Boris Morinière",
+        "Neil Abroug"
+      ],
+      "title": "An exoskeleton controlled by an epidural wireless brain-machine interface in a tetraplegic patient: a proof-of-concept demonstration",
+      "container": "The Lancet Neurology",
+      "year": "2019",
+      "doi": "10.1016/S1474-4422(19)30321-7"
+    },
+    {
+      "authors": [
+        "Yohann Benchetrit",
+        "Hubert Banville",
+        "Jean-Rémi King"
+      ],
+      "title": "Brain decoding: toward real-time reconstruction of visual perception",
+      "container": "International Conference on Learning Representations",
+      "year": "2024",
+      "doi": null
+    },
+    {
+      "authors": [
+        "Johann Benerradi",
+        "Jeremie Clos",
+        "Aleksandra Landowska",
+        "Michel F Valstar",
+        "Max L Wilson"
+      ],
+      "title": "Benchmarking framework for machine learning classification from fNIRS data",
+      "container": "Frontiers in Neuroergonomics",
+      "year": null,
+      "doi": "10.3389/fnrgo.2023.994969"
+    },
+    {
+      "authors": [],
+      "title": null,
+      "container": "Dataset of human medial temporal lobe neurons, scalp and intracranial EEG during a verbal working memory task. Scientific Data, 7:30",
+      "year": "2020",
+      "doi": "10.1038/s41597-020-0364-3"
+    },
+    {
+      "authors": [
+        "Matthew R Brown",
+        "S Gagan",
+        "Russell Sidhu",
+        "Nasimeh Greiner",
+        "Meysam Asgarian",
+        "Peter H Bastani",
+        "Andrew J Silverstone",
+        "Serdar M Greenshaw",
+        "Dursun"
+      ],
+      "title": "ADHD-200 global competition: diagnosing ADHD using personal characteristic data can outperform resting state fMRI measurements",
+      "container": "Frontiers in Systems Neuroscience",
+      "year": "2012",
+      "doi": "10.3389/fnsys.2012.00069"
+    },
+    {
+      "authors": [],
+      "title": null,
+      "container": "Single-stage decoding of images from continuously evolving fMRI",
+      "year": "2025",
+      "doi": null
+    },
+    {
+      "authors": [
+        "Francesco Carzaniga",
+        "Michael Hersche",
+        "Abu Sebastian",
+        "Kaspar Schindler",
+        "Abbas Rahimi"
+      ],
+      "title": "A foundation model with multi-variate parallel attention to generate neuronal activity",
+      "container": "International Conference on Learning Representations",
+      "year": "2026",
+      "doi": null
+    },
+    {
+      "authors": [],
+      "title": null,
+      "container": "MtReNIRS: A self-supervised foundation model for transferable neurovascular representations",
+      "year": "2026",
+      "doi": null
+    },
+    {
+      "authors": [
+        "Geeling Chau",
+        "Christopher Wang",
+        "Sabera Talukder",
+        "Vighnesh Subramaniam",
+        "Saraswati Soedarmadji",
+        "Yisong Yue",
+        "Boris Katz",
+        "Andrei Barbu"
+      ],
+      "title": "Population Transformer: Learning Population-level Representations of Neural Activity",
+      "container": "International Conference on Learning Representations",
+      "year": "2025",
+      "doi": null
+    },
+    {
+      "authors": [],
+      "title": null,
+      "container": "iMINDBench: iEEG Multi-Institution Neural Decoding Benchmark",
+      "year": "2026",
+      "doi": null
+    },
+    {
+      "authors": [],
+      "title": null,
+      "container": "iBrain: A Unified Foundation Model Reading the Brain from Surface to Spikes",
+      "year": "2026",
+      "doi": null
+    },
+    {
+      "authors": [],
+      "title": null,
+      "container": "Benchmarking EEG Foundation Models at Scale: Lessons from 20,000 Evaluations",
+      "year": "2026",
+      "doi": null
+    },
+    {
+      "authors": [
+        "Zijiao Chen",
+        "Jiaxin Qing",
+        "Tiange Xiang",
+        "Wan Lin Yue",
+        "Juan Helen Zhou"
+      ],
+      "title": "Seeing beyond the brain: Conditional diffusion model with sparse masked modeling for vision decoding",
+      "container": "Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition",
+      "year": "2023",
+      "doi": null
+    },
+    {
+      "authors": [],
+      "title": null,
+      "container": "The algonauts project 2021 challenge: How the human brain makes sense of a world in motion",
+      "year": "2021",
+      "doi": null
+    },
+    {
+      "authors": [
+        "Jennifer L Collinger",
+        "Brian Wodlinger",
+        "John E Downey",
+        "Wei Wang",
+        "Elizabeth C Tyler-Kabara",
+        "Douglas J Weber",
+        "J C Angus",
+        "Meel Mcmorland",
+        "Michael L Velliste",
+        "Andrew B Boninger",
+        "Schwartz"
+      ],
+      "title": "High-performance neuroprosthetic control by an individual with tetraplegia",
+      "container": "The Lancet",
+      "year": "2013",
+      "doi": "10.1016/S0140-6736(12)61816-9"
+    },
+    {
+      "authors": [
+        "Simon Dahan",
+        "Abdulah Fawaz",
+        "Z J Logan",
+        "Chunhui Williams",
+        "Timothy S Yang",
+        "Matthew F Coalson",
+        "A David Glasser",
+        "Daniel Edwards",
+        "Emma C Rueckert",
+        "Robinson"
+      ],
+      "title": "Surface Vision Transformers: Attention-based modelling applied to cortical analysis",
+      "container": "In Medical Imaging with Deep Learning (MIDL)",
+      "year": "2022",
+      "doi": null
+    },
+    {
+      "authors": [
+        "Simon Dahan",
+        "Z J Logan",
+        "Daniel Williams",
+        "Emma C Rueckert",
+        "Robinson"
+      ],
+      "title": "The Multiscale Surface Vision Transformer",
+      "container": "of Proceedings of Machine Learning Research",
+      "year": "2024",
+      "doi": null
+    },
+    {
+      "authors": [],
+      "title": null,
+      "container": "BIDS CHB-MIT scalp EEG database",
+      "year": "2023",
+      "doi": "10.5281/zenodo.10259996"
+    },
+    {
+      "authors": [
+        "Jonathan Dan",
+        "Una Pale",
+        "Alireza Amirshahi",
+        "William Cappelletti ; Xiaying",
+        "Andrea Wang",
+        "Adriano Cossettini",
+        "Luca Bernini",
+        "Sándor Benini",
+        "Beniczky"
+      ],
+      "title": "SzCORE: Seizure community open-source research evaluation framework for the validation of electroencephalography-based automated seizure detection algorithms",
+      "container": "Epilepsia",
+      "year": "2024",
+      "doi": "10.1111/epi.18113"
+    },
+    {
+      "authors": [],
+      "title": null,
+      "container": "Quantifying the generalization gap in seizure detection: A large-scale empirical benchmark via the SzCORE challenge",
+      "year": "2025",
+      "doi": null
+    },
+    {
+      "authors": [
+        "Timothée Darcet",
+        "Maxime Oquab",
+        "Julien Mairal",
+        "Piotr Bojanowski"
+      ],
+      "title": "Vision transformers need registers",
+      "container": "International Conference on Learning Representations",
+      "year": "2024",
+      "doi": null
+    },
+    {
+      "authors": [
+        "Alexandre Défossez",
+        "Charlotte Caucheteux",
+        "Jérémy Rapin",
+        "Ori Kabeli",
+        "Jean-Rémi King"
+      ],
+      "title": "Decoding speech perception from non-invasive brain recordings",
+      "container": "Nature Machine Intelligence",
+      "year": "2023",
+      "doi": "10.1038/s42256-023-00714-5"
+    },
+    {
+      "authors": [],
+      "title": null,
+      "container": "NEMAR: an open access data, tools and compute resource operating on neuroelectromagnetic data. Database, 2022:baac096",
+      "year": "2022",
+      "doi": "10.1093/database/baac096"
+    },
+    {
+      "authors": [
+        "Adriana Di",
+        "Martino",
+        "Chao-Gan Yan",
+        "Qingyang Li",
+        "Erin Denio",
+        "Francisco X Castellanos",
+        "Kaat Alaerts",
+        "Jeffrey S Anderson",
+        "Michal Assaf",
+        "Susan Y Bookheimer",
+        "Mirella Dapretto"
+      ],
+      "title": "The autism brain imaging data exchange: towards a large-scale evaluation of the intrinsic brain architecture in autism",
+      "container": "Molecular Psychiatry",
+      "year": "2014",
+      "doi": "10.1038/mp.2013.78"
+    },
+    {
+      "authors": [
+        "Vasileios Dimakopoulos",
+        "Pierre Mégevand",
+        "H Lennart",
+        "Lukas Stieglitz",
+        "Johannes Imbach",
+        "Sarnthein"
+      ],
+      "title": "Information flows from hippocampus to auditory cortex during replay of verbal working memory items",
+      "container": "eLife",
+      "year": "2022",
+      "doi": "10.7554/eLife.78677"
+    },
+    {
+      "authors": [
+        "Berkay Döner",
+        "Thorir Mar Ingolfsson",
+        "Luca Benini",
+        "Yawei Li"
+      ],
+      "title": "LUNA: Efficient and topology-agnostic foundation model for EEG signal analysis",
+      "container": "Advances in Neural Information Processing Systems",
+      "year": "2025",
+      "doi": null
+    },
+    {
+      "authors": [
+        "Zijian Dong",
+        "Ruilin Li",
+        "Yilei Wu",
+        "T Thuan",
+        "Joanna S Nguyen",
+        "Fang Chong",
+        "Nathanael R Ji",
+        "Christopher L Tong",
+        "Juan H Chen",
+        "Zhou"
+      ],
+      "title": "JEPA: Brain dynamics foundation model with gradient positioning and spatiotemporal masking",
+      "container": "Advances in Neural Information Processing Systems",
+      "year": "2024",
+      "doi": null
+    },
+    {
+      "authors": [
+        "Zijian Dong",
+        "Ruilin Li",
+        "Joanna Su Xian",
+        "Niousha Chong",
+        "Yinghui Dehestani",
+        "Yi Teng",
+        "Zhizhou Lin",
+        "Yichi Li",
+        "Yapei Zhang",
+        "Leon Xie",
+        "Qi Rong",
+        "B T Ooi",
+        "Juan Helen Thomas Yeo",
+        "Zhou"
+      ],
+      "title": "Brain Harmony: A multimodal foundation model unifying morphology and function into 1D tokens",
+      "container": "Advances in Neural Information Processing Systems",
+      "year": "2025",
+      "doi": null
+    },
+    {
+      "authors": [
+        "Chenda Duan",
+        "Yipeng Zhang",
+        "Sotaro Kanai",
+        "Yuanyi Ding",
+        "Atsuro Daida",
+        "Pengyue Yu",
+        "Tiancheng Zheng",
+        "Naoto Kuroda",
+        "Shaun A Hussain",
+        "Eishi Asano",
+        "Hiroki Nariai",
+        "Vwani Roychowdhury"
+      ],
+      "title": "Omni-iEEG: A large-scale, comprehensive iEEG dataset and benchmark for epilepsy research",
+      "container": "International Conference on Learning Representations",
+      "year": "2026",
+      "doi": "10.48550/arXiv.2602.16072"
+    },
+    {
+      "authors": [
+        "Yassine El Ouahidi",
+        "Jonathan Lys",
+        "Philipp Thölke",
+        "Nicolas Farrugia",
+        "Bastien Pasdeloup",
+        "Vincent Gripon",
+        "Karim Jerbi",
+        "Giulia Lioi"
+      ],
+      "title": "REVE: A foundation model for EEG -adapting to any setup with large-scale pretraining on 25,000 subjects",
+      "container": "Advances in Neural Information Processing Systems",
+      "year": "2025",
+      "doi": null
+    },
+    {
+      "authors": [
+        "Oscar Esteban",
+        "Christopher J Markiewicz",
+        "Ross W Blair",
+        "Craig A Moodie",
+        "A Ilkay Isik",
+        "Asier Erramuzpe",
+        "James D Kent",
+        "Mathias Goncalves",
+        "Elizabeth Dupre",
+        "Madeleine Snyder"
+      ],
+      "title": "fMRIPrep: a robust preprocessing pipeline for functional MRI",
+      "container": "Nature methods",
+      "year": "2019",
+      "doi": null
+    },
+    {
+      "authors": [
+        "Rotem Falach",
+        "Maya Geva-Sagiv",
+        "Dawn Eliashiv",
+        "Lilach Goldstein",
+        "Ofer Budin",
+        "Guy Gurevitch",
+        "Genela Morris",
+        "Ido Strauss",
+        "Amir Globerson",
+        "Firas Fahoum",
+        "Itzhak Fried",
+        "Yuval Nir"
+      ],
+      "title": "Annotated interictal discharges in intracranial EEG sleep data and related machine learning detection scheme",
+      "container": "Scientific Data",
+      "year": null,
+      "doi": "10.1038/s41597-024-04187-y"
+    },
+    {
+      "authors": [
+        "William Falcon"
+      ],
+      "title": "The PyTorch Lightning team",
+      "container": "PyTorch Lightning",
+      "year": "2019",
+      "doi": null
+    },
+    {
+      "authors": [
+        "Josef Faller",
+        "Carmen Vidaurre",
+        "Teodoro Solis-Escalante",
+        "Christa Neuper",
+        "Reinhold Scherer"
+      ],
+      "title": "Autocalibration and recurrent adaptation: Towards a plug and play online ERD-BCI",
+      "container": "IEEE Transactions on Neural Systems and Rehabilitation Engineering",
+      "year": "2012",
+      "doi": "10.1109/tnsre.2012.2189584"
+    },
+    {
+      "authors": [
+        "Matteo Ferrante",
+        "Tommaso Boccato",
+        "Nicola Toschi"
+      ],
+      "title": "Towards neural foundation models for vision: Aligning EEG, MEG and fMRI representations to perform decoding, encoding and modality conversion",
+      "container": "ICLR 2024 Workshop on Representational Alignment",
+      "year": "2024",
+      "doi": null
+    },
+    {
+      "authors": [
+        "Frank A Fishburn",
+        "Ruth S Ludlum",
+        "J Chandan",
+        "Andrei V Vaidya",
+        "Medvedev"
+      ],
+      "title": "Temporal derivative distribution repair (TDDR): a motion correction method for fNIRS",
+      "container": "NeuroImage",
+      "year": "2019",
+      "doi": "10.1016/j.neuroimage.2018.09.025"
+    },
+    {
+      "authors": [
+        "V S Fonov",
+        "A C Evans",
+        "R C Mckinstry",
+        "C R Almli",
+        "D L Collins"
+      ],
+      "title": "Unbiased nonlinear average age-appropriate brain templates from birth to adulthood",
+      "container": "NeuroImage",
+      "year": "2009",
+      "doi": "10.1016/S1053-8119(09)70884-5"
+    },
+    {
+      "authors": [
+        "Birgit Frauscher",
+        "Rina Nicolas Von Ellenrieder",
+        "Irena Zelmann",
+        "Lorella Doležalová",
+        "André Minotti",
+        "Jeffery Olivier",
+        "Dominique Hall",
+        "Dang Hoffmann",
+        "Philippe Khoa Nguyen",
+        "François Kahane",
+        "Jean Dubeau",
+        "Gotman"
+      ],
+      "title": "Atlas of the normal intracranial electroencephalogram: neurophysiological awake activity in different cortical areas",
+      "container": "Brain",
+      "year": "2018",
+      "doi": "10.1093/brain/awy035"
+    },
+    {
+      "authors": [
+        "Birgit Frauscher",
+        "Rina Nicolás Von Ellenrieder",
+        "Christine Zelmann",
+        "Dang Rogers",
+        "Philippe Khoa Nguyen",
+        "François Kahane",
+        "Jean Dubeau",
+        "Gotman"
+      ],
+      "title": "High-frequency oscillations in the normal human brain",
+      "container": "Annals of Neurology",
+      "year": "2018",
+      "doi": "10.1002/ana.25304"
+    },
+    {
+      "authors": [
+        "A W Lukas",
+        "Robin T Gemein",
+        "Patryk Schirrmeister",
+        "Daniel Chrabaszcz",
+        "Joschka Wilson",
+        "Andreas Boedecker",
+        "Frank Schulze-Bonhage",
+        "Tonio Hutter",
+        "Ball"
+      ],
+      "title": "Machine-learning-based diagnostics of EEG pathology",
+      "container": "NeuroImage",
+      "year": "2020",
+      "doi": "10.1016/j.neuroimage.2020.117021"
+    },
+    {
+      "authors": [
+        "Benjamin E Mohammad M Ghassemi",
+        "Li-Wei H Moody",
+        "Christopher Lehman",
+        "Qiao Song",
+        "Haoqi Li",
+        "Sun",
+        "G Roger",
+        "M Mark",
+        "Gari D Brandon Westover",
+        "Clifford"
+      ],
+      "title": "You Snooze, You Win: The PhysioNet/Computing in Cardiology Challenge",
+      "container": "Computing in cardiology",
+      "year": "2018",
+      "doi": "10.22489/cinc.2018.049"
+    },
+    {
+      "authors": [],
+      "title": null,
+      "container": "The algonauts project 2023 challenge: How the human brain makes sense of natural scenes",
+      "year": "2023",
+      "doi": null
+    },
+    {
+      "authors": [],
+      "title": null,
+      "container": "The algonauts project 2025 challenge: How the human brain makes sense of multimodal movies",
+      "year": "2024",
+      "doi": null
+    },
+    {
+      "authors": [
+        "Sam Gijsen",
+        "Marc-Andre Schulz",
+        "Kerstin Ritter"
+      ],
+      "title": "Brain-Semantoks: Learning semantic tokens of brain dynamics with a self-distilled foundation model",
+      "container": "International Conference on Learning Representations",
+      "year": "2026",
+      "doi": null
+    },
+    {
+      "authors": [
+        "Stamatios N Matthew F Glasser",
+        "J Sotiropoulos",
+        "Timothy S Anthony Wilson",
+        "Bruce Coalson",
+        "Fischl",
+        "Junqian Jesper L Andersson",
+        "Saad Xu",
+        "Matthew Jbabdi",
+        "Jonathan R Webster",
+        "Polimeni"
+      ],
+      "title": "The minimal preprocessing pipelines for the Human Connectome Project",
+      "container": "NeuroImage",
+      "year": "2013",
+      "doi": "10.1016/j.neuroimage.2013.04.127"
+    },
+    {
+      "authors": [
+        "F Matthew",
+        "Timothy S Glasser",
+        "Emma C Coalson",
+        "Carl D Robinson",
+        "John Hacker",
+        "Essa Harwell",
+        "Kamil Yacoub",
+        "Jesper Ugurbil",
+        "Christian F Andersson",
+        "Mark Beckmann",
+        "Stephen M Jenkinson",
+        "David C Smith",
+        "Van Essen"
+      ],
+      "title": "A multi-modal parcellation of human cerebral cortex",
+      "container": "Nature",
+      "year": "2016",
+      "doi": "10.1038/nature18933"
+    },
+    {
+      "authors": [
+        "Zack Goldblum",
+        "Haoer Shi",
+        "Zhongchuan Xu",
+        "K S William",
+        "Carlos A Ojemann",
+        "Kevin Aguila",
+        "Kevin Long",
+        "Kerry C Xie",
+        "Katie Nix",
+        "Ellie Walsh",
+        "Sarah Chang",
+        "Brandon Lavelle",
+        "Kathryn A Bach",
+        "Nishant Davis",
+        "Lauren H Sinha",
+        "Erin C Hammer",
+        "Brian Conrad",
+        "Litt"
+      ],
+      "title": "Human-artificial intelligence collaboration for comanaging epilepsy in real time",
+      "container": "Nature Medicine",
+      "year": "2026",
+      "doi": "10.1038/s41591-026-04680-4"
+    },
+    {
+      "authors": [
+        "Zhengxin Gong",
+        "Ming Zhou",
+        "Yuxuan Dai",
+        "Yushan Wen",
+        "Youyi Liu",
+        "Zonglei Zhen"
+      ],
+      "title": "A large-scale fMRI dataset for the visual processing of naturalistic scenes",
+      "container": "Scientific Data",
+      "year": null,
+      "doi": "10.1038/s41597-023-02471-x"
+    },
+    {
+      "authors": [
+        "Alexandre Gramfort",
+        "Martin Luessi",
+        "Eric Larson",
+        "Denis A Engemann",
+        "Daniel Strohmeier",
+        "Christian Brodbeck",
+        "Roman Goj",
+        "Mainak Jas",
+        "Teon Brooks",
+        "Lauri Parkkonen",
+        "Matti Hämäläinen"
+      ],
+      "title": "MEG and EEG data analysis with MNE-Python",
+      "container": "Frontiers in Neuroscience",
+      "year": "2013",
+      "doi": "10.3389/fnins.2013.00267"
+    },
+    {
+      "authors": [],
+      "title": null,
+      "container": "The Llama 3 herd of models",
+      "year": "2024",
+      "doi": null
+    },
+    {
+      "authors": [
+        "O J Theo",
+        "James F Gründler",
+        "Christina M Cavanagh",
+        "Michael J Figueroa",
+        "John J B Frank",
+        "Allen"
+      ],
+      "title": "Task-related dissociation in ERN amplitude as a function of obsessive-compulsive symptoms",
+      "container": "Neuropsychologia",
+      "year": "1978",
+      "doi": "10.1016/j.neuropsychologia.2009.03.010"
+    },
+    {
+      "authors": [
+        "Pierre Guetschel",
+        "Thomas Moreau",
+        "Michael Tangermann"
+      ],
+      "title": "S-JEPA: towards seamless cross-dataset transfer through dynamic spatial attention",
+      "container": "Proceedings of the 9th Graz Brain-Computer Interface Conference",
+      "year": "2024",
+      "doi": "10.3217/978-3-99161-014-4-003"
+    },
+    {
+      "authors": [
+        "Christoph Guger",
+        "Shahab Daban",
+        "Eric Sellers",
+        "Clemens Holzner",
+        "Gunther Krausz",
+        "Roberta Carabalona",
+        "Furio Gramatica",
+        "Guenter Edlinger"
+      ],
+      "title": "How many people are able to control a P300-based brain-computer interface (BCI)?",
+      "container": "Neuroscience Letters",
+      "year": "2009",
+      "doi": "10.1016/j.neulet.2009.06.045"
+    },
+    {
+      "authors": [
+        "Yiyu Gui",
+        "Mingzhi Chen",
+        "Yuesheng Zhu",
+        "Guibo Luo",
+        "Yuchao Yang"
+      ],
+      "title": "SPOTR: Spatio-temporal pooling onetoken reconstruction for universal physiological signal self-supervised learning",
+      "container": "Proceedings of the Thirty-Fifth International Joint Conference on Artificial Intelligence (IJCAI)",
+      "year": "2026",
+      "doi": "10.24963/ijcai.2026/612"
+    },
+    {
+      "authors": [
+        "Hanning Guo",
+        "Hanwen Bi",
+        "Farah Abdellatif",
+        "Andrei Galbenus",
+        "Jon N Shah",
+        "Abigail Morrison",
+        "Jürgen Dammers"
+      ],
+      "title": "Brain-OF: An Omnifunctional Foundation Model for fMRI, EEG and MEG",
+      "container": "Advances in Neural Information Processing Systems",
+      "year": "2026",
+      "doi": null
+    },
+    {
+      "authors": [
+        "Laura Gwilliams",
+        "Graham Flick",
+        "Alec Marantz",
+        "Liina Pylkkänen",
+        "David Poeppel",
+        "Jean-Rémi King"
+      ],
+      "title": "Introducing MEG-MASC a high-quality magneto-encephalography dataset for evaluating natural speech processing",
+      "container": "Scientific Data",
+      "year": null,
+      "doi": "10.1038/s41597-023-02752-5"
+    },
+    {
+      "authors": [
+        "Alexander Hägele",
+        "Elie Bakouch",
+        "Atli Kosson",
+        "Loubna Ben Allal",
+        "Leandro Von Werra",
+        "Martin Jaggi"
+      ],
+      "title": "Scaling laws and compute-optimal training beyond fixed training durations",
+      "container": "Advances in Neural Information Processing Systems",
+      "year": "2024",
+      "doi": null
+    },
+    {
+      "authors": [],
+      "title": null,
+      "container": "DIVER-1: Deep Integration of Vast Electrophysiological Recordings at Scale",
+      "year": "2025",
+      "doi": null
+    },
+    {
+      "authors": [
+        "Charles R Harris",
+        "K Jarrod Millman",
+        "Stéfan J Van Der Walt",
+        "Ralf Gommers",
+        "Pauli Virtanen",
+        "David Cournapeau",
+        "Eric Wieser",
+        "Julian Taylor",
+        "Sebastian Berg",
+        "Nathaniel J Smith",
+        "Robert Kern",
+        "Matti Picus",
+        "Stephan Hoyer",
+        "Marten H Van Kerkwijk",
+        "Matthew Brett",
+        "Allan Haldane",
+        "Jaime Fernández Del Río",
+        "Mark Wiebe",
+        "Pearu Peterson",
+        "Pierre Gérard-Marchant",
+        "Kevin Sheppard",
+        "Tyler Reddy",
+        "Warren Weckesser",
+        "Hameer Abbasi",
+        "Christoph Gohlke",
+        "Travis E Oliphant"
+      ],
+      "title": "Array programming with NumPy",
+      "container": "Nature",
+      "year": "2020",
+      "doi": "10.1038/s41586-020-2649-2"
+    },
+    {
+      "authors": [
+        "Kaiming He",
+        "Xinlei Chen",
+        "Saining Xie",
+        "Yanghao Li",
+        "Piotr Dollár",
+        "Ross Girshick"
+      ],
+      "title": "Masked autoencoders are scalable vision learners",
+      "container": "Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition",
+      "year": "2022",
+      "doi": null
+    },
+    {
+      "authors": [],
+      "title": null,
+      "container": "THINGS-data, a multimodal collection of large-scale datasets for investigating object representations in human brain and behavior",
+      "year": "2023",
+      "doi": "10.7554/eLife.82580"
+    },
+    {
+      "authors": [],
+      "title": null,
+      "container": "Scaling laws for autoregressive generative modeling",
+      "year": "2020",
+      "doi": null
+    },
+    {
+      "authors": [],
+      "title": null,
+      "container": "Deep learning scaling is predictable, empirically",
+      "year": "2017",
+      "doi": null
+    },
+    {
+      "authors": [
+        "Leigh R Hochberg",
+        "Daniel Bacher",
+        "Beata Jarosiewicz",
+        "Nicolas Y Masse",
+        "John D Simeral",
+        "Joern Vogel",
+        "Sami Haddadin",
+        "Jie Liu",
+        "Sydney S Cash",
+        "Patrick Van Der",
+        "John P Smagt",
+        "Donoghue"
+      ],
+      "title": "Reach and grasp by people with tetraplegia using a neurally controlled robotic arm",
+      "container": "Nature",
+      "year": "2012",
+      "doi": "10.1038/nature11076"
+    },
+    {
+      "authors": [
+        "Jordan Hoffmann",
+        "Sebastian Borgeaud",
+        "Arthur Mensch",
+        "Elena Buchatskaya",
+        "Trevor Cai",
+        "Eliza Rutherford",
+        "Diego De Las",
+        "Lisa Anne Casas",
+        "Johannes Hendricks",
+        "Aidan Welbl",
+        "Tom Clark",
+        "Eric Hennigan",
+        "Katie Noland",
+        "George Millican",
+        "Bogdan Van Den Driessche",
+        "Aurelia Damoc",
+        "Simon Guy",
+        "Karen Osindero",
+        "Erich Simonyan",
+        "Oriol Elsen",
+        "Jack W Vinyals",
+        "Laurent Rae",
+        "Sifre"
+      ],
+      "title": "Training compute-optimal large language models",
+      "container": "Advances in Neural Information Processing Systems",
+      "year": "2022",
+      "doi": null
+    },
+    {
+      "authors": [
+        "Tomoyasu Horikawa",
+        "Yukiyasu Kamitani"
+      ],
+      "title": "Generic decoding of seen and imagined objects using hierarchical visual features",
+      "container": "Nature communications",
+      "year": "2017",
+      "doi": null
+    },
+    {
+      "authors": [
+        "J Edward",
+        "Yelong Hu",
+        "Phillip Shen",
+        "Zeyuan Wallis",
+        "Yuanzhi Allen-Zhu",
+        "Shean Li",
+        "Lu Wang",
+        "Weizhu Wang",
+        "Chen"
+      ],
+      "title": "LoRA: Low-rank adaptation of large language models",
+      "container": "International Conference on Learning Representations",
+      "year": "2022",
+      "doi": null
+    },
+    {
+      "authors": [],
+      "title": null,
+      "container": "MiniCPM: Unveiling the potential of small language models with scalable training strategies",
+      "year": "2024",
+      "doi": null
+    },
+    {
+      "authors": [
+        "Rukuang Huang",
+        "Sungjun Cho",
+        "Chetan Gohil",
+        "Oiwi Parker Jones",
+        "Mark Woolrich"
+      ],
+      "title": "MEG-GPT: A transformerbased foundation model for magnetoencephalography data",
+      "container": "Imaging Neuroscience",
+      "year": "2026",
+      "doi": "10.1162/IMAG.a.1301"
+    },
+    {
+      "authors": [
+        "Zhe Huang",
+        "Liang Wang",
+        "Giles Blaney",
+        "Christopher Slaughter",
+        "Devon Mckeon",
+        "Ziyu Zhou",
+        "J K Robert",
+        "Michael C Jacob",
+        "Hughes"
+      ],
+      "title": "The Tufts fNIRS mental workload dataset & benchmark for brain-computer interfaces that generalize",
+      "container": "Proceedings of the Neural Information Processing Systems (NeurIPS) Track on Datasets and Benchmarks",
+      "year": "2021",
+      "doi": null
+    },
+    {
+      "authors": [
+        "John D Hunter"
+      ],
+      "title": "Matplotlib: A 2D graphics environment",
+      "container": "Computing in Science & Engineering",
+      "year": "2007",
+      "doi": "10.1109/MCSE.2007.55"
+    },
+    {
+      "authors": [
+        "Johannes Höhne"
+      ],
+      "title": "A novel 9-class auditory ERP paradigm driving a predictive text entry system",
+      "container": "Frontiers in Neuroscience",
+      "year": "2011",
+      "doi": "10.3389/fnins.2011.00099"
+    },
+    {
+      "authors": [
+        "Clifford R Jack",
+        "Jr Matt A Bernstein",
+        "Nick C Fox",
+        "Paul Thompson",
+        "Gene Alexander",
+        "Danielle Harvey",
+        "Bret Borowski",
+        "Paula J Britson",
+        "Jennifer L Whitwell",
+        "Chadwick Ward"
+      ],
+      "title": "The Alzheimer's disease neuroimaging initiative (ADNI): MRI methods",
+      "container": "Journal of Magnetic Resonance Imaging",
+      "year": "2008",
+      "doi": "10.1002/jmri.21049"
+    },
+    {
+      "authors": [
+        "Dulhan Jayalath",
+        "Oiwi Parker",
+        "Jones"
+      ],
+      "title": "MEG-XL: Data-efficient brain-to-text via long-context pre-training",
+      "container": "Proceedings of the 43rd International Conference on Machine Learning",
+      "year": "2026",
+      "doi": null
+    },
+    {
+      "authors": [
+        "Dulhan Jayalath",
+        "Gilad Landau",
+        "Brendan Shillingford",
+        "Mark Woolrich",
+        "Oiwi Parker Jones"
+      ],
+      "title": "The brain's bitter lesson: Scaling speech decoding with self-supervised learning",
+      "container": "Proceedings of the 42nd International Conference on Machine Learning",
+      "year": "2025",
+      "doi": null
+    },
+    {
+      "authors": [
+        "Vinay Jayaram",
+        "Alexandre Barachant"
+      ],
+      "title": "MOABB: trustworthy algorithm benchmarking for BCIs",
+      "container": "Journal of Neural Engineering",
+      "year": "2018",
+      "doi": "10.1088/1741-2552/aadea0"
+    },
+    {
+      "authors": [],
+      "title": null,
+      "container": "Controlled Evaluation of EEG Foundation Models: Random Initialisation, Band-Power and Validation-Selected Probes",
+      "year": "2026",
+      "doi": null
+    },
+    {
+      "authors": [
+        "Wei-Bang Jiang",
+        "Li-Ming Zhao",
+        "Bao-Liang Lu"
+      ],
+      "title": "Large Brain Model for learning generic representations with tremendous EEG data in BCI",
+      "container": "International Conference on Learning Representations",
+      "year": "2024",
+      "doi": null
+    },
+    {
+      "authors": [
+        "Wei-Bang Jiang",
+        "Yansen Wang",
+        "Bao-Liang Lu",
+        "Dongsheng Li"
+      ],
+      "title": "NeuroLM: A universal multitask foundation model for bridging the gap between language and EEG signals",
+      "container": "International Conference on Learning Representations",
+      "year": "2025",
+      "doi": null
+    },
+    {
+      "authors": [
+        "John Jumper",
+        "Richard Evans",
+        "Alexander Pritzel",
+        "Tim Green",
+        "Michael Figurnov",
+        "Olaf Ronneberger"
+      ],
+      "title": "Highly accurate protein structure prediction with AlphaFold",
+      "container": "Nature",
+      "year": "2021",
+      "doi": "10.1038/s41586-021-03819-2"
+    },
+    {
+      "authors": [
+        "Euijin Jung",
+        "Hyunmin Lee",
+        "Jinung An"
+      ],
+      "title": "fNIRS foundation model for few-shot based fNIRS classification",
+      "container": "2025 13th International Conference on Brain-Computer Interface (BCI)",
+      "year": null,
+      "doi": "10.1109/BCI65088.2025.10931275"
+    },
+    {
+      "authors": [
+        "Heejung Jung",
+        "Maryam Amini",
+        "Bethany J Hunt",
+        "Eilis I Murphy",
+        "Patrick Sadil",
+        "Yaroslav O Halchenko",
+        "Bogdan Petre",
+        "Zizhuang Miao",
+        "Philip A Kragel",
+        "Xiaochun Han",
+        "Mickela O Heilicher",
+        "Michael Sun",
+        "Owen G Collins",
+        "Martin A Lindquist",
+        "Tor D Wager"
+      ],
+      "title": "Spacetop: A multimodal fMRI dataset unifying naturalistic processes with a rich array of experimental tasks",
+      "container": "Scientific Data",
+      "year": "2025",
+      "doi": "10.1038/s41597-025-05154-x"
+    },
+    {
+      "authors": [
+        "Lynn J Michael J Kahana",
+        "Karl Lohnas",
+        "Ada Healey",
+        "Adam W Aka",
+        "Patrick Broitman",
+        "Elizabeth Crutchley",
+        "Kylie H Crutchley",
+        "Alm",
+        "Nicole E Brandon S Katerman",
+        "Miller"
+      ],
+      "title": "The Penn Electrophysiology of Encoding and Retrieval Study",
+      "container": "Journal of Experimental Psychology: Learning, Memory, and Cognition",
+      "year": "2024",
+      "doi": "10.1037/xlm0001319"
+    },
+    {
+      "authors": [
+        "Emmanuel K Kalunga",
+        "Sylvain Chevallier",
+        "Quentin Barthélemy",
+        "Karim Djouani",
+        "Eric Monacelli",
+        "Yskandar Hamam"
+      ],
+      "title": "Online SSVEP-based BCI using Riemannian geometry",
+      "container": "Neurocomputing",
+      "year": "2016",
+      "doi": "10.1016/j.neucom.2016.01.007"
+    },
+    {
+      "authors": [
+        "Xuan Kan",
+        "Wei Dai",
+        "Hejie Cui",
+        "Zilong Zhang",
+        "Ying Guo",
+        "Carl Yang"
+      ],
+      "title": "Brain Network Transformer",
+      "container": "Advances in Neural Information Processing Systems",
+      "year": "2022",
+      "doi": null
+    },
+    {
+      "authors": [],
+      "title": null,
+      "container": "Scaling laws for neural language models",
+      "year": "2020",
+      "doi": null
+    },
+    {
+      "authors": [
+        "Joel Brianna M Karpowicz",
+        "Chaofei Ye",
+        "Pablo Fan",
+        "Fabio Tostado-Marcos",
+        "Clay Rizzoglio",
+        "Thiago Washington",
+        "Scodeler",
+        "Diogo De Lucena",
+        "Matthew J Samuel R Nason-Tomaszewski",
+        "Mender"
+      ],
+      "title": "Few-shot algorithms for consistent neural decoding (FALCON) benchmark",
+      "container": "Advances in Neural Information Processing Systems",
+      "year": "2024",
+      "doi": null
+    },
+    {
+      "authors": [
+        "Ard Kastrati",
+        "Josua Bürki",
+        "Jonas Lauer",
+        "Cheng Xuan",
+        "Raffaele Iaquinto",
+        "Roger Wattenhofer"
+      ],
+      "title": "EEG-Bench: A Benchmark for EEG Foundation Models in Clinical Applications",
+      "container": "NeurIPS 2025 Workshop on Foundation Models for the Brain and Body",
+      "year": "2025",
+      "doi": null
+    },
+    {
+      "authors": [
+        "Jeremy Kawahara",
+        "Colin J Brown",
+        "Steven P Miller",
+        "Brian G Booth",
+        "Vann Chau",
+        "Ruth E Grunau",
+        "Jill G Zwicker",
+        "Ghassan Hamarneh",
+        "Brainnetcnn"
+      ],
+      "title": null,
+      "container": "Convolutional neural networks for brain networks; towards predicting neurodevelopment",
+      "year": "2017",
+      "doi": "10.1016/j.neuroimage.2016.09.046"
+    },
+    {
+      "authors": [
+        "B Kemp",
+        "A H Zwinderman",
+        "B Tuk",
+        "H A C Kamphuisen",
+        "J J L Oberye"
+      ],
+      "title": "Analysis of a sleep-dependent neuronal feedback loop: the slow-wave microcontinuity of the EEG",
+      "container": "IEEE Transactions on Biomedical Engineering",
+      "year": "2000",
+      "doi": "10.1109/10.867928"
+    },
+    {
+      "authors": [
+        "Peter Kim",
+        "Junbeom Kwon",
+        "Sunghwan Joo",
+        "Sangyoon Bae",
+        "Donggyu Lee",
+        "Yoonho Jung",
+        "Shinjae Yoo",
+        "Jiook Cha",
+        "Taesup Moon"
+      ],
+      "title": "SwiFT: Swin 4D fMRI Transformer",
+      "container": "Advances in Neural Information Processing Systems",
+      "year": "2023",
+      "doi": null
+    },
+    {
+      "authors": [],
+      "title": null,
+      "container": "Stéphane d'Ascoli, Simon Dahan, and Jérémy Rapin. NeuralSet: A high-performing Python package for neuro-AI",
+      "year": "2026",
+      "doi": null
+    },
+    {
+      "authors": [
+        "Maedbh King",
+        "Carlos R Hernandez-Castillo",
+        "Russell A Poldrack",
+        "Richard B Ivry",
+        "Jörn Diedrichsen"
+      ],
+      "title": "Functional boundaries in the human cerebellum revealed by a multi-domain task battery",
+      "container": "Nature Neuroscience",
+      "year": "2019",
+      "doi": "10.1038/s41593-019-0436-x"
+    },
+    {
+      "authors": [
+        "Arno Klein",
+        "Jason Tourville"
+      ],
+      "title": "101 labeled brain images and a consistent human cortical labeling protocol",
+      "container": "Frontiers in Neuroscience",
+      "year": "2012",
+      "doi": "10.3389/fnins.2012.00171"
+    },
+    {
+      "authors": [
+        "Reese Kneeland",
+        "Paul S Scotti",
+        "Ghislain St-Yves",
+        "Jesse Breedlove",
+        "Kendrick Kay",
+        "Thomas Naselaris"
+      ],
+      "title": "NSD-Imagery: A benchmark dataset for extending fMRI vision decoding methods to mental imagery",
+      "container": "Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)",
+      "year": "2025",
+      "doi": "10.1109/CVPR52734.2025.02687"
+    },
+    {
+      "authors": [
+        "Konstantinos Kontras",
+        "Trui Osselaer",
+        "G Stylianos",
+        "Angeliki-Ilektra Mouslech",
+        "Guido Karaiskou",
+        "Thomas Gagliardi",
+        "Mohammad Strypsteen",
+        "Anku Hossein Badiei",
+        "Maarten Rani",
+        "Miguel Vanmarcke",
+        "Bhagubai"
+      ],
+      "title": "NeuroAtlas: Benchmarking Foundation Models for Clinical EEG and Brain-Computer Interfaces",
+      "container": "Advances in Neural Information Processing Systems",
+      "year": "2026",
+      "doi": null
+    },
+    {
+      "authors": [
+        "Terry K Koo",
+        "Mae Y Li"
+      ],
+      "title": "A guideline of selecting and reporting intraclass correlation coefficients for reliability research",
+      "container": "Journal of Chiropractic Medicine",
+      "year": "2016",
+      "doi": "10.1016/j.jcm.2016.02.012"
+    },
+    {
+      "authors": [
+        "Demetres Kostas",
+        "Stephane Aroca-Ouellette",
+        "Frank Rudzicz"
+      ],
+      "title": "BENDR: Using transformers and a contrastive self-supervised learning task to learn from massive amounts of EEG data",
+      "container": "Frontiers in Human Neuroscience",
+      "year": null,
+      "doi": "10.3389/fnhum.2021.653659"
+    },
+    {
+      "authors": [
+        "Ananya Kumar",
+        "Aditi Raghunathan",
+        "Robbie Jones",
+        "Tengyu Ma",
+        "Percy Liang"
+      ],
+      "title": "Fine-tuning can distort pretrained features and underperform out-of-distribution",
+      "container": "International Conference on Learning Representations",
+      "year": "2022",
+      "doi": null
+    },
+    {
+      "authors": [],
+      "title": null,
+      "container": "The 2025 PNPL Competition: Speech Detection and Phoneme Classification in the LibriBrain Dataset",
+      "year": "2025",
+      "doi": null
+    },
+    {
+      "authors": [
+        "Connor Lane",
+        "Mihir Tripathy",
+        "Krishna Leema",
+        "Ratna Murali",
+        "Shamus Sagari Grandhi",
+        "Sim Zi",
+        "Sam Yang",
+        "Debojyoti Gijsen",
+        "Manish Das",
+        "Utkarsh Kumar Ram",
+        "Cesar Singh",
+        "Torrico Kadir",
+        "Yuxiang Villanueva",
+        "Will Wei",
+        "Gianfranco Beddow",
+        "Suin Cortés",
+        "Daniel Z Cho",
+        "Benjamin Kaplan",
+        "Tanishq Warner",
+        "Paul Mathew Abraham",
+        "Scotti Steven"
+      ],
+      "title": "Scaling vision transformers for functional MRI with flat maps",
+      "container": "Proceedings of the 43rd International Conference on Machine Learning",
+      "year": "2026",
+      "doi": null
+    },
+    {
+      "authors": [
+        "J Vernon",
+        "Amelia J Lawhern",
+        "Nicholas R Solon",
+        "Stephen M Waytowich",
+        "Gordon",
+        "P Chou",
+        "Brent J Hung",
+        "Lance"
+      ],
+      "title": "EEGNet: a compact convolutional neural network for EEG-based brain-computer interfaces",
+      "container": "Journal of Neural Engineering",
+      "year": "2018",
+      "doi": "10.1088/1741-2552/aace8c"
+    },
+    {
+      "authors": [
+        "Na Lee",
+        "Konstantinos Barmpas",
+        "Yannis Panagakis",
+        "Dimitrios Adamos",
+        "Nikolaos Laskaris",
+        "Stefanos Zafeiriou"
+      ],
+      "title": "Are large brainwave foundation models capable yet? Insights from fine-tuning",
+      "container": "Proceedings of the 42nd International Conference on Machine Learning",
+      "year": "2025",
+      "doi": null
+    },
+    {
+      "authors": [
+        "Jarod Lévy",
+        "Mingfang Zhang",
+        "Svetlana Pinet",
+        "Jérémy Rapin",
+        "Hubert Banville",
+        "Jean-Rémi Stéphane D'ascoli",
+        "King"
+      ],
+      "title": "Noninvasive decoding of typed sentences from human brain activity",
+      "container": "Nature Neuroscience",
+      "year": "2026",
+      "doi": "10.1038/s41593-026-02303-2"
+    },
+    {
+      "authors": [],
+      "title": null,
+      "container": "Visual decoding and reconstruction via EEG embeddings with guided diffusion",
+      "year": "2024",
+      "doi": null
+    },
+    {
+      "authors": [
+        "Dongyang Li",
+        "Haoyang Qin",
+        "Mingyang Wu",
+        "Chen Wei",
+        "Quanying Liu"
+      ],
+      "title": "BrainFLORA: Uncovering Brain Concept Representation via Multimodal Neural Embeddings",
+      "container": "Proceedings of the 33rd ACM International Conference on Multimedia",
+      "year": "2025",
+      "doi": "10.1145/3746027.3754996"
+    },
+    {
+      "authors": [],
+      "title": null,
+      "container": "GeoNIRS: Geometryaware pretraining for heterogeneous fNIRS representation learning",
+      "year": "2026",
+      "doi": null
+    },
+    {
+      "authors": [],
+      "title": null,
+      "container": null,
+      "year": "2025",
+      "doi": null
+    },
+    {
+      "authors": [
+        "Chris Xujin",
+        "Connor Liu",
+        "Hassan Lane",
+        "Tanishq Muhammad",
+        "Paul Mathew Abraham",
+        "Scotti Steven"
+      ],
+      "title": "Scaling fMRI foundation models with native-space data from heterogeneous public studies",
+      "container": "NeurIPS Workshop on Foundation Models for the Brain and Body",
+      "year": "2026",
+      "doi": null
+    },
+    {
+      "authors": [
+        "Fernando Lopes Da Silva"
+      ],
+      "title": "EEG and MEG: relevance to neuroscience",
+      "container": "Neuron",
+      "year": "2013",
+      "doi": "10.1016/j.neuron.2013.10.017"
+    },
+    {
+      "authors": [
+        "Sebas Lopez",
+        "G Suarez",
+        "D Jungreis",
+        "I Obeid",
+        "Joseph Picone"
+      ],
+      "title": "Automated identification of abnormal adult EEGs",
+      "container": "2015 IEEE signal processing in medicine and biology symposium (SPMB)",
+      "year": "2015",
+      "doi": null
+    },
+    {
+      "authors": [
+        "Henri Lorach",
+        "Andrea Galvez",
+        "Valeria Spagnolo",
+        "Felix Martel",
+        "Serpil Karakas",
+        "Nadine Intering",
+        "Molywan Vat",
+        "Olivier Faivre",
+        "Cathal Harte",
+        "Salif Komi"
+      ],
+      "title": "Walking naturally after spinal cord injury using a brain-spine interface",
+      "container": "Nature",
+      "year": "2023",
+      "doi": "10.1038/s41586-023-06094-5"
+    },
+    {
+      "authors": [],
+      "title": null,
+      "container": "Decoupled weight decay regularization",
+      "year": "2017",
+      "doi": null
+    },
+    {
+      "authors": [],
+      "title": null,
+      "container": "OmniEEG-Bench: A Standardized Evaluation Benchmark for EEG Foundation Models",
+      "year": "2026",
+      "doi": null
+    },
+    {
+      "authors": [
+        "Jingying Ma",
+        "Feng Wu",
+        "Qika Lin",
+        "Yucheng Xing",
+        "Chenyu Liu",
+        "Ziyu Jia",
+        "Mengling Feng"
+      ],
+      "title": "CodeBrain: Bridging Decoupled Tokenizer and Multi-Scale Architecture for EEG Foundation Model",
+      "container": "International Conference on Learning Representations",
+      "year": "2026",
+      "doi": null
+    },
+    {
+      "authors": [
+        "Felipe Maia Polo",
+        "Lucas Weber",
+        "Leshem Choshen",
+        "Yuekai Sun",
+        "Gongjun Xu",
+        "Mikhail Yurochkin"
+      ],
+      "title": "tinyBenchmarks: evaluating LLMs with fewer examples",
+      "container": "Proceedings of the 41st International Conference on Machine Learning",
+      "year": "2024",
+      "doi": null
+    },
+    {
+      "authors": [
+        "Kalle Mäkelä",
+        "Tuukka Ruotsalo"
+      ],
+      "title": "fNIRSAtlas: A large-scale benchmark for functional near-infrared spectroscopy classification",
+      "container": "Advances in Neural Information Processing Systems (NeurIPS), Evaluations & Datasets Track",
+      "year": "2026",
+      "doi": null
+    },
+    {
+      "authors": [],
+      "title": null,
+      "container": "The OpenNeuro resource for sharing of neuroscience data",
+      "year": "2021",
+      "doi": "10.7554/eLife.71774"
+    },
+    {
+      "authors": [
+        "Wes Mckinney"
+      ],
+      "title": "Data structures for statistical computing in Python",
+      "container": "Proceedings of the 9th Python in Science Conference",
+      "year": "2010",
+      "doi": "10.25080/Majora-92bf1922-00a"
+    },
+    {
+      "authors": [],
+      "title": null,
+      "container": "Electrocorticography is superior to subthalamic local field potentials for movement decoding in Parkinson's disease. eLife",
+      "year": "2022",
+      "doi": "10.7554/eLife.75126"
+    },
+    {
+      "authors": [
+        "Sean L Metzger",
+        "Alexander B Kaylo T Littlejohn",
+        "David A Silva",
+        "Margaret P Moses",
+        "Ran Seaton",
+        "Maximilian E Wang",
+        "Jessie R Dougherty",
+        "Peter Liu",
+        "Michael A Wu",
+        "Berger"
+      ],
+      "title": "A high-performance neuroprosthesis for speech decoding and avatar control",
+      "container": "Nature",
+      "year": "2023",
+      "doi": null
+    },
+    {
+      "authors": [
+        "Sean L David A Moses",
+        "Jessie R Metzger",
+        "Gopala K Liu",
+        "Anumanchipalli",
+        "Joseph G Makin",
+        "F Pengfei",
+        "Josh Sun",
+        "Maximilian E Chartier",
+        "Patricia M Dougherty",
+        "Gary M Liu",
+        "Abrams"
+      ],
+      "title": "Neuroprosthesis for decoding speech in a paralyzed person with anarthria",
+      "container": "New England Journal of Medicine",
+      "year": "2021",
+      "doi": null
+    },
+    {
+      "authors": [
+        "Lucine L Oganesian",
+        "Saba Hashemi",
+        "Maryam M Shanechi"
+      ],
+      "title": "BaRISTA: Brain Scale Informed Spatiotemporal Representation of Human Intracranial Neural Activity",
+      "container": "Advances in Neural Information Processing Systems",
+      "year": "2025",
+      "doi": null
+    },
+    {
+      "authors": [
+        "Maxime Oquab",
+        "Timothée Darcet",
+        "Théo Moutakanni",
+        "Huy Vo",
+        "Marc Szafraniec",
+        "Vasil Khalidov",
+        "Pierre Fernandez",
+        "Daniel Haziza",
+        "Francisco Massa",
+        "Alaaeldin El-Nouby"
+      ],
+      "title": "DINOv2: Learning robust visual features without supervision",
+      "container": "Transactions on Machine Learning Research",
+      "year": "2024",
+      "doi": null
+    },
+    {
+      "authors": [
+        "Josue Ortega",
+        "Caro",
+        "Antonio",
+        "Henrique Oliveira Fonseca",
+        "A Syed",
+        "Matteo Rizvi",
+        "Christopher Rosati",
+        "James L Averill",
+        "Prateek Cross",
+        "Emanuele Mittal",
+        "Zappala",
+        "M Rahul",
+        "Chadi G Dhodapkar",
+        "David Abdallah",
+        "Van Dijk"
+      ],
+      "title": "BrainLM: A foundation model for brain activity recordings",
+      "container": "International Conference on Learning Representations",
+      "year": "2024",
+      "doi": null
+    },
+    {
+      "authors": [
+        "Furkan Ozcelik",
+        "Rufin Vanrullen"
+      ],
+      "title": "Natural scene reconstruction from fMRI signals using generative latent diffusion",
+      "container": "Scientific Reports",
+      "year": "2023",
+      "doi": null
+    },
+    {
+      "authors": [
+        "Adam Paszke",
+        "Sam Gross",
+        "Francisco Massa",
+        "Adam Lerer",
+        "James Bradbury",
+        "Gregory Chanan",
+        "Trevor Killeen",
+        "Zeming Lin",
+        "Natalia Gimelshein",
+        "Luca Antiga"
+      ],
+      "title": "PyTorch: An imperative style, high-performance deep learning library",
+      "container": "Advances in neural information processing systems",
+      "year": "2019",
+      "doi": null
+    },
+    {
+      "authors": [
+        "F Pedregosa",
+        "G Varoquaux",
+        "A Gramfort",
+        "V Michel",
+        "B Thirion",
+        "O Grisel",
+        "M Blondel",
+        "P Prettenhofer",
+        "R Weiss",
+        "V Dubourg",
+        "J Vanderplas",
+        "A Passos",
+        "D Cournapeau",
+        "M Brucher",
+        "M Perrot",
+        "E Duchesnay"
+      ],
+      "title": "Scikit-learn: Machine learning in Python",
+      "container": "Journal of Machine Learning Research",
+      "year": "2011",
+      "doi": null
+    },
+    {
+      "authors": [
+        "Felix Pei",
+        "Joel Ye",
+        "David Zoltowski",
+        "Anqi Wu",
+        "Raeed H Chowdhury",
+        "Hansem Sohn",
+        "Joseph E O'doherty",
+        "Krishna V Shenoy",
+        "Matthew T Kaufman",
+        "Mark Churchland"
+      ],
+      "title": "Neural Latents Benchmark '21: Evaluating latent variable models of neural population activity",
+      "container": "Proceedings of the Neural Information Processing Systems Track on Datasets and Benchmarks",
+      "year": "2021",
+      "doi": null
+    },
+    {
+      "authors": [
+        "Mathias Perslev",
+        "Sune Darkner",
+        "Lykke Kempfner",
+        "Miki Nikolic",
+        "Poul Jørgen Jennum",
+        "Christian Igel"
+      ],
+      "title": "U-Sleep: resilient high-frequency sleep staging",
+      "container": "Digital Medicine",
+      "year": null,
+      "doi": "10.1038/s41746-021-00440-5"
+    },
+    {
+      "authors": [
+        "M Steven",
+        "Peterson",
+        "H Satpreet",
+        "Benjamin Singh",
+        "Michael Dichter",
+        "Scheid",
+        "P N Rajesh",
+        "Bingni W Rao",
+        "Brunton"
+      ],
+      "title": null,
+      "container": "Long-term naturalistic human intracranial neural recordings and pose. Scientific Data",
+      "year": null,
+      "doi": "10.1038/s41597-022-01280-y"
+    },
+    {
+      "authors": [
+        "Ana Luísa Pinho",
+        "Alexis Amadon",
+        "Torsten Ruest",
+        "Murielle Fabre",
+        "Elvis Dohmatob",
+        "Isabelle Denghien",
+        "Chantal Ginisty",
+        "Séverine Becuwe-Desmidt",
+        "Séverine Roger",
+        "Laurence Laurier"
+      ],
+      "title": "Individual Brain Charting, a high-resolution fMRI dataset for cognitive mapping",
+      "container": "Scientific Data",
+      "year": "2018",
+      "doi": "10.1038/sdata.2018.105"
+    },
+    {
+      "authors": [
+        "Russell A Poldrack",
+        "Eliza Congdon",
+        "William Triplett",
+        "Krzysztof J Gorgolewski",
+        "Katherine H Karlsgodt",
+        "Jeanette A Mumford",
+        "Fred W Sabb",
+        "Nelson B Freimer",
+        "Edythe D London",
+        "Tyrone D Cannon",
+        "Robert M Bilder"
+      ],
+      "title": "A phenome-wide examination of neural and cognitive function",
+      "container": "Scientific Data",
+      "year": "2016",
+      "doi": "10.1038/sdata.2016.110"
+    },
+    {
+      "authors": [
+        "Leonardo Pollina",
+        "Lucas Struber",
+        "Valeria De Seta",
+        "Eleonora Russo",
+        "Serpil Karakas",
+        "Stephan Chabardes",
+        "Tetiana Aksenova",
+        "Guillaume Charvet",
+        "Solaiman Shokur",
+        "Silvestro Micera"
+      ],
+      "title": "Decoupling simultaneous motor imagination and execution via orthogonal ECoG neural representations",
+      "container": "Nature Communications",
+      "year": null,
+      "doi": "10.1038/s41467-026-71234-0"
+    },
+    {
+      "authors": [],
+      "title": null,
+      "container": "Towards fNIRS foundation models: A curated corpus of 67 public datasets with channel positions in MNI space",
+      "year": "2026",
+      "doi": null
+    },
+    {
+      "authors": [
+        "Alec Radford",
+        "Jong Wook Kim",
+        "Chris Hallacy",
+        "Aditya Ramesh",
+        "Gabriel Goh",
+        "Sandhini Agarwal",
+        "Girish Sastry",
+        "Amanda Askell",
+        "Pamela Mishkin",
+        "Jack Clark",
+        "Gretchen Krueger",
+        "Ilya Sutskever"
+      ],
+      "title": "Learning transferable visual models from natural language supervision",
+      "container": "Proceedings of the 38th International Conference on Machine Learning",
+      "year": "2021",
+      "doi": null
+    },
+    {
+      "authors": [],
+      "title": null,
+      "container": "Exca -Execution and caching",
+      "year": "2024",
+      "doi": null
+    },
+    {
+      "authors": [
+        "Fayed Rassoulou",
+        "Alexandra Steina",
+        "Christian J Hartmann",
+        "Jan Vesper",
+        "Markus Butz",
+        "Alfons Schnitzler",
+        "Jan Hirschmann"
+      ],
+      "title": "Exploring the electrophysiology of Parkinson's disease with magnetoencephalography and deep brain recordings",
+      "container": "Scientific Data",
+      "year": null,
+      "doi": "10.1038/s41597-024-03768-1"
+    },
+    {
+      "authors": [
+        "Bertrand Rivet",
+        "Antoine Souloumiac",
+        "Virginie Attina",
+        "Guillaume Gibert"
+      ],
+      "title": "xDAWN algorithm to enhance evoked potentials: application to brain-computer interface",
+      "container": "IEEE Transactions on Biomedical Engineering",
+      "year": "2009",
+      "doi": "10.1109/TBME.2009.2012869"
+    },
+    {
+      "authors": [
+        "Robin Tibor Schirrmeister",
+        "Jost Tobias Springenberg",
+        "Lukas Dominique",
+        "Josef Fiederer",
+        "Martin Glasstetter",
+        "Katharina Eggensperger",
+        "Michael Tangermann",
+        "Frank Hutter",
+        "Wolfram Burgard",
+        "Tonio Ball"
+      ],
+      "title": "Deep learning with convolutional neural networks for EEG decoding and visualization",
+      "container": "Human Brain Mapping",
+      "year": "2017",
+      "doi": "10.1002/hbm.23730"
+    },
+    {
+      "authors": [
+        "Jan-Mathijs Schoffelen",
+        "Robert Oostenveld",
+        "H L Nietzsche",
+        "Julia Lam",
+        "Annika Uddén",
+        "Peter Hultén",
+        "Hagoort"
+      ],
+      "title": "A 204-subject multimodal neuroimaging dataset to study language processing",
+      "container": "Scientific Data",
+      "year": "2019",
+      "doi": "10.1038/s41597-019-0020-y"
+    },
+    {
+      "authors": [
+        "Paul Scotti",
+        "Atmadeep Banerjee",
+        "Jimmie Goode",
+        "Stepan Shabalin",
+        "Alex Nguyen",
+        "Ethan Cohen",
+        "Aidan Dempster",
+        "Nathalie Verlinde",
+        "Elad Yundler",
+        "David Weisberg",
+        "Kenneth Norman",
+        "Tanishq Abraham"
+      ],
+      "title": "Reconstructing the mind's eye: fMRI-to-image with contrastive learning and diffusion priors",
+      "container": "Advances in Neural Information Processing Systems",
+      "year": "2023",
+      "doi": null
+    },
+    {
+      "authors": [
+        "Mihir Paul S Scotti",
+        "Cesar Tripathy",
+        "Torrico Kadir",
+        "Reese Villanueva",
+        "Tong Kneeland",
+        "Ashutosh Chen",
+        "Charan Narang",
+        "Jonathan Santhirasegaran",
+        "Thomas Xu",
+        "Kenneth A Naselaris",
+        "Tanishq Norman",
+        "Abraham Mathew"
+      ],
+      "title": "MindEye2: Shared-subject models enable fMRI-to-image with 1 hour of data",
+      "container": "Proceedings of the 41st International Conference on Machine Learning",
+      "year": "2024",
+      "doi": null
+    },
+    {
+      "authors": [
+        "Fanqi Shen",
+        "Enhong Yang",
+        "Jiahe Li",
+        "Junru Hong",
+        "Xiaoran Pan",
+        "Zhizhang Yuan",
+        "Meng Li",
+        "Yang Yang"
+      ],
+      "title": null,
+      "container": "FMs: A Benchmark of Foundation Models for Electrical Brain Signal",
+      "year": "2026",
+      "doi": null
+    },
+    {
+      "authors": [
+        "Enze Shi",
+        "Kui Zhao",
+        "Qilong Yuan",
+        "Huawen Hu",
+        "Jiaqi Wang",
+        "Sigang Yu",
+        "Geng Chen",
+        "Dingwen Zhang",
+        "Yixuan Yuan",
+        "Yanning Zhang",
+        "Shu Zhang"
+      ],
+      "title": "FoME: A foundation model for EEG using adaptive temporal-lateral attention scaling",
+      "container": "Computerized Medical Imaging and Graphics",
+      "year": null,
+      "doi": "10.1016/j.compmedimag.2026.102817"
+    },
+    {
+      "authors": [
+        "Jaeyoung Shin",
+        "Benjamin Alexander Von Lühmann",
+        "Do-Won Blankertz",
+        "Jichai Kim",
+        "Han-Jeong Jeong",
+        "Klaus-Robert Hwang",
+        "Müller"
+      ],
+      "title": "Open access dataset for EEG+NIRS single-trial classification",
+      "container": "IEEE Transactions on Neural Systems and Rehabilitation Engineering",
+      "year": "2017",
+      "doi": "10.1109/TNSRE.2016.2628057"
+    },
+    {
+      "authors": [
+        "Jaeyoung Shin",
+        "Do-Won Alexander Von Lühmann",
+        "Jan Kim",
+        "Han-Jeong Mehnert",
+        "Klaus-Robert Hwang",
+        "Müller"
+      ],
+      "title": "Simultaneous acquisition of EEG and NIRS during cognitive tasks for an open access dataset",
+      "container": "Scientific Data",
+      "year": "2018",
+      "doi": "10.1038/sdata.2018.3"
+    },
+    {
+      "authors": [
+        "Patrick E Shrout",
+        "Joseph L Fleiss"
+      ],
+      "title": "Intraclass correlations: Uses in assessing rater reliability",
+      "container": "Psychological Bulletin",
+      "year": "1979",
+      "doi": "10.1037/0033-2909.86.2.420"
+    },
+    {
+      "authors": [],
+      "title": null,
+      "container": "Decoding natural images from EEG for object recognition",
+      "year": "2023",
+      "doi": null
+    },
+    {
+      "authors": [
+        "Yonghao Song",
+        "Qingqing Zheng",
+        "Bingchuan Liu",
+        "Xiaorong Gao"
+      ],
+      "title": "EEG Conformer: Convolutional transformer for EEG decoding and visualization",
+      "container": "IEEE Transactions on Neural Systems and Rehabilitation Engineering",
+      "year": "2023",
+      "doi": "10.1109/TNSRE.2022.3230250"
+    },
+    {
+      "authors": [],
+      "title": null,
+      "container": "Cneuromod-things, a densely-sampled fmri dataset for visual neuroscience",
+      "year": null,
+      "doi": "10.48550/arXiv.2507.09024"
+    },
+    {
+      "authors": [
+        "David Steyrl",
+        "Reinhold Scherer",
+        "Josef Faller",
+        "Gernot R Müller-Putz"
+      ],
+      "title": "Random forests in non-invasive sensorimotor rhythm brain-computer interfaces: a practical and convenient non-linear classifier",
+      "container": "Biomedical Engineering / Biomedizinische Technik",
+      "year": "2016",
+      "doi": "10.1515/bmt-2014-0117"
+    },
+    {
+      "authors": [
+        "Sameer Sundrani",
+        "Graham W Johnson",
+        "Derek J Doss",
+        "Ghassan S Makhoul",
+        "Bruno Hidalgo",
+        "Monroy Lerma",
+        "Anas Reda",
+        "C Addison",
+        "Emily Cavender",
+        "Baxter P Liao",
+        "Shawniqua Rogers",
+        "Sarah K Williams Roberson",
+        "Victoria L Bick",
+        "Dario J Morgan",
+        "Englot"
+      ],
+      "title": "Deep learning on brief interictal intracranial recordings can accurately characterize seizure onset zones",
+      "container": "Epilepsia",
+      "year": "2025",
+      "doi": "10.1111/epi.18478"
+    },
+    {
+      "authors": [
+        "Changli Tang",
+        "Shurui Li",
+        "Junliang Wang",
+        "Qinfan Xiao",
+        "Zhonghao Zhai",
+        "Lei Bai",
+        "Yu Qiao",
+        "Bowen Zhou",
+        "Wen Wu",
+        "Yuanning Li"
+      ],
+      "title": null,
+      "container": "Omni Modalities: Towards Unified Non-Invasive Brain Decoding with Large Language Models",
+      "year": "2026",
+      "doi": null
+    },
+    {
+      "authors": [
+        "Klaus-Robert Michael Tangermann",
+        "Ad Müller",
+        "Niels Aertsen",
+        "Christoph Birbaumer",
+        "Clemens Braun",
+        "Robert Brunner",
+        "Carsten Leeb",
+        "Kai J Mehring",
+        "Miller",
+        "R Gernot",
+        "Guido Müller-Putz",
+        "Gert Nolte",
+        "Hubert Pfurtscheller",
+        "Gerwin Preissl",
+        "Alois Schalk",
+        "Carmen Schlögl",
+        "Stephan Vidaurre",
+        "Benjamin Waldert",
+        "Blankertz"
+      ],
+      "title": "Review of the BCI Competition IV",
+      "container": "Frontiers in Neuroscience",
+      "year": "2012",
+      "doi": "10.3389/fnins.2012.00055"
+    },
+    {
+      "authors": [
+        "Rahul Thapa",
+        "Magnus Ruud Kjaer",
+        "Bryan He",
+        "Ian Covert",
+        "Hyatt Moore",
+        "I V",
+        "Umaer Hanif",
+        "Gauri Ganjoo",
+        "M Brandon Westover",
+        "Poul Jennum",
+        "Andreas Brink-Kjaer"
+      ],
+      "title": "A multimodal sleep foundation model for disease prediction",
+      "container": "Nature Medicine",
+      "year": "2026",
+      "doi": "10.1038/s41591-025-04133-4"
+    },
+    {
+      "authors": [
+        "Armin Thomas",
+        "Christopher Ré",
+        "Russell Poldrack"
+      ],
+      "title": "Self-supervised learning of brain dynamics from broad neuroimaging data",
+      "container": "Advances in Neural Information Processing Systems",
+      "year": "2022",
+      "doi": null
+    },
+    {
+      "authors": [
+        "Thanawin Trakoolwilaiwan",
+        "Bahareh Behboodi",
+        "Jaeseok Lee",
+        "Kyungsoo Kim",
+        "Ji-Woong Choi"
+      ],
+      "title": "Convolutional neural network for high-accuracy functional near-infrared spectroscopy in a brain-computer interface: three-class classification of rest, right-, and left-hand motor execution",
+      "container": "Neurophotonics",
+      "year": "2017",
+      "doi": "10.1117/1.NPh.5.1.011008"
+    },
+    {
+      "authors": [],
+      "title": null,
+      "container": "An open-source, high-performance tool for automated sleep staging",
+      "year": "2021",
+      "doi": "10.7554/elife.70092"
+    },
+    {
+      "authors": [
+        "Stephen M David C Van Essen",
+        "Deanna M Smith",
+        "Timothy Ej Barch",
+        "Essa Behrens",
+        "Kamil Yacoub",
+        "Wu-Minn Hcp Ugurbil",
+        "Consortium"
+      ],
+      "title": null,
+      "container": "The WU-Minn human connectome project: an overview",
+      "year": "2013",
+      "doi": "10.1016/j.neuroimage.2013.05.041"
+    },
+    {
+      "authors": [
+        "D C Van Essen",
+        "K Ugurbil",
+        "E Auerbach",
+        "D Barch",
+        "T E J Behrens",
+        "R Bucholz",
+        "A Chang",
+        "L Chen",
+        "M Corbetta",
+        "S W Curtiss",
+        "S Della Penna",
+        "D Feinberg",
+        "M F Glasser",
+        "N Harel",
+        "A C Heath",
+        "L Larson-Prior",
+        "D Marcus",
+        "G Michalareas",
+        "S Moeller",
+        "R Oostenveld",
+        "S E Petersen",
+        "F Prior",
+        "B L Schlaggar",
+        "S M Smith",
+        "A Z Snyder",
+        "J Xu",
+        "E Yacoub"
+      ],
+      "title": "The Human Connectome Project: A data acquisition perspective",
+      "container": "NeuroImage",
+      "year": "2012",
+      "doi": "10.1016/j.neuroimage.2012.02.018"
+    },
+    {
+      "authors": [
+        "Pauli Virtanen",
+        "Ralf Gommers",
+        "Travis E Oliphant",
+        "Matt Haberland",
+        "Tyler Reddy",
+        "David Cournapeau",
+        "Evgeni Burovski",
+        "Pearu Peterson",
+        "Warren Weckesser",
+        "Jonathan Bright"
+      ],
+      "title": "SciPy 1.0: fundamental algorithms for scientific computing in Python",
+      "container": "Nature Methods",
+      "year": "2020",
+      "doi": "10.1038/s41592-019-0686-2"
+    },
+    {
+      "authors": [
+        "Alex Wang",
+        "Amanpreet Singh",
+        "Julian Michael",
+        "Felix Hill",
+        "Omer Levy",
+        "Samuel R Bowman"
+      ],
+      "title": "GLUE: A multi-task benchmark and analysis platform for natural language understanding",
+      "container": "International Conference on Learning Representations",
+      "year": "2019",
+      "doi": null
+    },
+    {
+      "authors": [
+        "Cheng Wang",
+        "Yu Jiang",
+        "Zhihao Peng",
+        "Chenxin Li",
+        "Changbae Bang",
+        "Lin Zhao",
+        "Wanyi Fu",
+        "Jinglei Lv",
+        "Jorge Sepulcre",
+        "Carl Yang",
+        "Lifang He",
+        "Tianming Liu",
+        "Xue-Jun Kong",
+        "Quanzheng Li",
+        "Daniel S Barron",
+        "Anqi Qiu",
+        "Randy Hirschtick",
+        "Byung-Hoon Kim",
+        "Hongbin Han",
+        "Xiang Li",
+        "Yixuan Yuan"
+      ],
+      "title": "Towards a general-purpose foundation model for functional MRI analysis",
+      "container": "Nature Biomedical Engineering",
+      "year": "2026",
+      "doi": "10.1038/s41551-026-01666-y"
+    },
+    {
+      "authors": [
+        "Christopher Wang",
+        "Vighnesh Subramaniam",
+        "Uri Adam",
+        "Gabriel Yaari",
+        "Boris Kreiman",
+        "Ignacio Katz",
+        "Andrei Cases",
+        "Barbu"
+      ],
+      "title": "BrainBERT: Self-supervised representation learning for intracranial recordings",
+      "container": "International Conference on Learning Representations",
+      "year": "2023",
+      "doi": null
+    },
+    {
+      "authors": [
+        "Eric Y Wang",
+        "Paul G Fahey",
+        "Zhuokun Ding",
+        "Stelios Papadopoulos",
+        "Kayla Ponder",
+        "Marissa A Weis",
+        "Andersen Chang",
+        "Taliah Muhammad",
+        "Saumil Patel",
+        "Zhiwei Ding"
+      ],
+      "title": "Foundation model of neural activity predicts response to new stimulus types",
+      "container": "Nature",
+      "year": null,
+      "doi": "10.1038/s41586-025-08829-y"
+    },
+    {
+      "authors": [
+        "Guangyu Wang",
+        "Wenchao Liu",
+        "Yuhong He",
+        "Cong Xu",
+        "Lin Ma",
+        "Haifeng Li"
+      ],
+      "title": "EEGPT: Pretrained transformer for universal and reliable representation of EEG signals",
+      "container": "Advances in Neural Information Processing Systems",
+      "year": "2024",
+      "doi": null
+    },
+    {
+      "authors": [
+        "Jiquan Wang",
+        "Sha Zhao",
+        "Zhiling Luo",
+        "Yangxuan Zhou",
+        "Haiteng Jiang",
+        "Shijian Li",
+        "Tao Li",
+        "Gang Pan"
+      ],
+      "title": "CBraMod: A criss-cross brain foundation model for EEG",
+      "container": "International Conference on Learning Representations",
+      "year": "2025",
+      "doi": null
+    },
+    {
+      "authors": [],
+      "title": null,
+      "container": "SLIM-Brain: A Data-and Training-Efficient Foundation Model for fMRI Data Analysis",
+      "year": "2025",
+      "doi": null
+    },
+    {
+      "authors": [
+        "Mo Wang",
+        "Wenhao Ye",
+        "Junfeng Xia",
+        "Junxiang Zhang",
+        "Xuanye Pan",
+        "Minghao Xu",
+        "Haotian Deng",
+        "Hongkai Wen",
+        "Quanying Liu"
+      ],
+      "title": "Omni-fMRI: A Universal Atlas-Free fMRI Foundation Model",
+      "container": "Proceedings of the 43rd International Conference on Machine Learning",
+      "year": "2026",
+      "doi": null
+    },
+    {
+      "authors": [
+        "Xujia Wang",
+        "Xuhui Liu",
+        "Xi Liu",
+        "Qian Si",
+        "Zhaoliang Xu",
+        "Yang Li",
+        "Xiantong Zhen"
+      ],
+      "title": "EEG-DINO: Learning EEG foundation models via hierarchical self-distillation",
+      "container": "Medical Image Computing and Computer Assisted Intervention (MICCAI)",
+      "year": "2025",
+      "doi": "10.1007/978-3-032-04927-8_19"
+    },
+    {
+      "authors": [
+        "Zenghui Wang",
+        "Jun Zhang",
+        "Xiaochu Zhang",
+        "Peng Chen",
+        "Bing Wang"
+      ],
+      "title": "Transformer model for functional nearinfrared spectroscopy classification",
+      "container": "IEEE Journal of Biomedical and Health Informatics",
+      "year": "2022",
+      "doi": "10.1109/JBHI.2022.3140531"
+    },
+    {
+      "authors": [
+        "Zenghui Wang",
+        "Jihong Fang",
+        "Jun Zhang"
+      ],
+      "title": "Rethinking delayed hemodynamic responses for fNIRS classification",
+      "container": "IEEE Transactions on Neural Systems and Rehabilitation Engineering",
+      "year": "2023",
+      "doi": "10.1109/TNSRE.2023.3330911"
+    },
+    {
+      "authors": [
+        "Zenghui Wang",
+        "Delv Zhu",
+        "Jun Zhang",
+        "Guobao Xiao",
+        "Songlin Du"
+      ],
+      "title": "Domain knowledge fused state space model for fNIRS-based brain-computer interfaces",
+      "container": "IEEE Transactions on Instrumentation and Measurement",
+      "year": "2026",
+      "doi": "10.1109/TIM.2026.3693454"
+    },
+    {
+      "authors": [
+        "Xiaoxi Wei",
+        "Aldo Faisal",
+        "Moritz Grosse-Wentrup",
+        "Alexandre Gramfort",
+        "Sylvain Chevallier",
+        "Vinay Jayaram",
+        "Camille Jeunet",
+        "Stylianos Bakas",
+        "Siegfried Ludwig",
+        "Konstantinos Barmpas"
+      ],
+      "title": "2021 BEETL competition: Advancing transfer learning for subject independence and heterogenous EEG data sets",
+      "container": "Proceedings of the NeurIPS 2021 Competitions and Demonstrations Track",
+      "year": "2022",
+      "doi": null
+    },
+    {
+      "authors": [
+        "Xinxu Wei",
+        "Kanhao Zhao",
+        "Yong Jiao",
+        "Nancy B Carlisle",
+        "Hua Xie",
+        "Gregory A Fonzo",
+        "Yu Zhang"
+      ],
+      "title": "Multi-modal cross-domain self-supervised pre-training for fMRI and EEG fusion",
+      "container": "Neural Networks",
+      "year": null,
+      "doi": "10.1016/j.neunet.2024.107066"
+    },
+    {
+      "authors": [
+        "Yuxiang Wei",
+        "Yanteng Zhang",
+        "Xi Xiao",
+        "Chengxuan Qian",
+        "Tianyang Wang",
+        "Vince D Calhoun",
+        "Fmri-Lm"
+      ],
+      "title": "Towards a Universal Foundation Model for Language-Aligned fMRI Understanding",
+      "container": "Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)",
+      "year": "2026",
+      "doi": null
+    },
+    {
+      "authors": [
+        "Polina Konstantin F Willeke",
+        "Alex Turishcheva",
+        "Goirik Gilbert",
+        "Chakrabarty",
+        "A Hasan",
+        "Paul G Bedel",
+        "Yongrong Fahey",
+        "Marissa A Qiu",
+        "Michaela Weis",
+        "Taliah Vystrčilová",
+        "Muhammad"
+      ],
+      "title": "OmniMouse: Scaling properties of multi-modal, multi-task brain models on 150B neural tokens",
+      "container": "International Conference on Learning Representations",
+      "year": "2026",
+      "doi": null
+    },
+    {
+      "authors": [
+        "Erin M Francis R Willett",
+        "Chaofei Kunz",
+        "Fan",
+        "Donald T Avansino",
+        "Eun Young Guy H Wilson",
+        "Foram Choi",
+        "Matthew F Kamdar",
+        "Leigh R Glasser",
+        "Shaul Hochberg",
+        "Druckmann"
+      ],
+      "title": "A high-performance speech neuroprosthesis",
+      "container": "Nature",
+      "year": "2023",
+      "doi": null
+    },
+    {
+      "authors": [
+        "Thomas Wolf",
+        "Lysandre Debut",
+        "Victor Sanh",
+        "Julien Chaumond",
+        "Clement Delangue",
+        "Anthony Moi",
+        "Pierric Cistac",
+        "Tim Rault",
+        "Rémi Louf",
+        "Morgan Funtowicz",
+        "Joe Davison",
+        "Sam Shleifer",
+        "Clara Patrick Von Platen",
+        "Yacine Ma",
+        "Julien Jernite",
+        "Canwen Plu",
+        "Teven Xu",
+        "Sylvain Le Scao",
+        "Mariama Gugger",
+        "Quentin Drame",
+        "Alexander M Lhoest",
+        "Rush"
+      ],
+      "title": "Transformers: State-of-the-art natural language processing",
+      "container": "Proceedings of the 2020 Conference on Empirical Methods in Natural Language Processing: System Demonstrations",
+      "year": "2020",
+      "doi": "10.18653/v1/2020.emnlp-demos.6"
+    },
+    {
+      "authors": [],
+      "title": null,
+      "container": "UMA: A family of universal models for atoms",
+      "year": "2025",
+      "doi": null
+    },
+    {
+      "authors": [
+        "Oscar Woolnough",
+        "M Cihan",
+        "Christopher R Kadipasaoglu",
+        "Conner",
+        "J Kiefer",
+        "Patrick S Forseth",
+        "Matthew J Rollo",
+        "Rollo",
+        "Nitin Vatche G Baboyan",
+        "Tandon"
+      ],
+      "title": "Dataset of human intracranial recordings during famous landmark identification",
+      "container": "Scientific Data",
+      "year": null,
+      "doi": "10.1038/s41597-022-01125-8"
+    },
+    {
+      "authors": [],
+      "title": null,
+      "container": "AdaBrain-Bench: Benchmarking brain foundation models for brain",
+      "year": "2025",
+      "doi": null
+    },
+    {
+      "authors": [],
+      "title": null,
+      "container": "Large EEG-U-Transformer for time-step level detection without pre-training",
+      "year": "2025",
+      "doi": null
+    },
+    {
+      "authors": [
+        "Weihao Xia",
+        "Raoul De Charette",
+        "Cengiz Öztireli",
+        "Jing-Hao Xue"
+      ],
+      "title": "UMBRAE: Unified multimodal brain decoding",
+      "container": "European Conference on Computer Vision (ECCV)",
+      "year": "2024",
+      "doi": "10.1007/978-3-031-72667-5_14"
+    },
+    {
+      "authors": [
+        "Qinfan Xiao",
+        "Ziyun Cui",
+        "Chi Zhang",
+        "Siqi Chen",
+        "Wen Wu",
+        "Andrew Thwaites",
+        "Alexandra Woolgar",
+        "Bowen Zhou",
+        "Chao Zhang"
+      ],
+      "title": "BrainOmni: A Brain Foundation Model for Unified EEG and MEG Signals",
+      "container": "Advances in Neural Information Processing Systems",
+      "year": "2025",
+      "doi": null
+    },
+    {
+      "authors": [
+        "Wei Xiong",
+        "Jiangtong Li",
+        "Jie Li",
+        "Kun Zhu",
+        "Changjun Jiang"
+      ],
+      "title": "EEG-FM-Bench: A comprehensive benchmark for the systematic evaluation and diagnostic analyses of EEG foundation models",
+      "container": "Proceedings of the 43rd International Conference on Machine Learning",
+      "year": "2026",
+      "doi": null
+    },
+    {
+      "authors": [],
+      "title": null,
+      "container": "Alljoined-a dataset for EEG-to-Image decoding",
+      "year": "2024",
+      "doi": null
+    },
+    {
+      "authors": [
+        "Chaoqi Yang",
+        "M Brandon Westover",
+        "Jimeng Sun"
+      ],
+      "title": "BIOT: Biosignal Transformer for cross-data learning in the wild",
+      "container": "Advances in Neural Information Processing Systems",
+      "year": "2023",
+      "doi": null
+    },
+    {
+      "authors": [],
+      "title": null,
+      "container": "Towards Unified Multimodal Representations for Neural Signals",
+      "year": "2024",
+      "doi": null
+    },
+    {
+      "authors": [
+        "Liuyin Yang",
+        "Qiang Sun",
+        "Ang Li",
+        "Marc M Van Hulle"
+      ],
+      "title": "Are EEG foundation models worth it? comparative evaluation with traditional decoders in diverse BCI tasks",
+      "container": "International Conference on Learning Representations",
+      "year": "2026",
+      "doi": null
+    },
+    {
+      "authors": [
+        "Shihao Yang",
+        "Xiying Huang",
+        "Danilo Bernardo",
+        "Jun-En Ding",
+        "Andrew Michael",
+        "Guoan Wang",
+        "Jingmei Yang",
+        "Alison Anderson",
+        "Dinesh Giritharan",
+        "Patrick Kwan",
+        "Ashish Raj",
+        "Yu Zhang",
+        "Feng Liu"
+      ],
+      "title": "Large-scale AI and foundation models for neuroscience: A comprehensive review",
+      "container": "Meta-Radiology",
+      "year": "2026",
+      "doi": "10.1016/j.metrad.2026.100224"
+    },
+    {
+      "authors": [
+        "Yanwu Yang",
+        "Chenfei Ye",
+        "Guinan Su",
+        "Ziyao Zhang",
+        "Zhikai Chang",
+        "Hairui Chen",
+        "Piu Chan",
+        "Yue Yu",
+        "Ting Ma",
+        "Brainmass"
+      ],
+      "title": "Advancing brain network analysis for diagnosis with large-scale self-supervised learning",
+      "container": "IEEE Transactions on Medical Imaging",
+      "year": "2024",
+      "doi": "10.1109/TMI.2024.3414476"
+    },
+    {
+      "authors": [
+        "Chunyu Ye",
+        "Yunhao Zhang",
+        "Jingyuan Sun",
+        "Chong Li",
+        "Yang Zhao",
+        "Shaonan Wang"
+      ],
+      "title": "Decoding the Multimodal Mind: Generalizable Brain-to-Text Translation via Multimodal Alignment and Adaptive Routing",
+      "container": "Findings of the Association for Computational Linguistics: ACL 2026",
+      "year": "2026",
+      "doi": "10.18653/v1/2026.findings-acl.1131"
+    },
+    {
+      "authors": [
+        "Joel Ye",
+        "Jennifer Collinger",
+        "Leila Wehbe",
+        "Robert Gaunt"
+      ],
+      "title": "Neural data transformer 2: multi-context pretraining for neural spiking activity",
+      "container": "Advances in Neural Information Processing Systems",
+      "year": "2023",
+      "doi": null
+    },
+    {
+      "authors": [
+        "Joel Ye",
+        "Fabio Rizzoglio",
+        "Xuan Ma",
+        "Adam Smoulder",
+        "Hongwei Mao",
+        "Gary Blumenthal",
+        "William Hockeimer",
+        "Nicolas Kunigk",
+        "Dalton Moore",
+        "Patrick Marino"
+      ],
+      "title": "A generalist intracortical motor decoder",
+      "container": "Advances in Neural Information Processing Systems",
+      "year": null,
+      "doi": "10.52202/085713-3692"
+    },
+    {
+      "authors": [],
+      "title": null,
+      "container": "BrainWave: A brain signal foundation model for clinical applications",
+      "year": "2024",
+      "doi": null
+    },
+    {
+      "authors": [
+        "Zaid Zada",
+        "Bobbi Samuel A Nastase",
+        "Itamar Aubrey",
+        "Sebastian Jalon",
+        "Haocheng Michelmann",
+        "Liat Wang",
+        "Werner Hasenfratz",
+        "Daniel Doyle",
+        "Patricia Friedman",
+        "Dugan"
+      ],
+      "title": "The \"podcast\" ECoG dataset for modeling neural activity during natural language comprehension",
+      "container": "Scientific Data",
+      "year": null,
+      "doi": "10.1038/s41597-025-05462-2"
+    },
+    {
+      "authors": [],
+      "title": null,
+      "container": "Evaluating Intracranial Brain Responses to Naturalistic Stimuli",
+      "year": "2025",
+      "doi": null
+    },
+    {
+      "authors": [
+        "Neil Zeghidour",
+        "Alejandro Luebs",
+        "Ahmed Omran",
+        "Jan Skoglund",
+        "Marco Tagliasacchi"
+      ],
+      "title": "SoundStream: An end-to-end neural audio codec",
+      "container": "IEEE/ACM Transactions on Audio, Speech, and Language Processing",
+      "year": "2022",
+      "doi": "10.1109/TASLP.2021.3129994"
+    },
+    {
+      "authors": [],
+      "title": null,
+      "container": "A large-scale study of representation learning with the visual task adaptation benchmark",
+      "year": "2019",
+      "doi": null
+    },
+    {
+      "authors": [
+        "Daoze Zhang",
+        "Zhizhang Yuan",
+        "Yang Yang",
+        "Junru Chen",
+        "Jingjing Wang",
+        "Yafeng Li",
+        "Brant"
+      ],
+      "title": "Foundation model for intracranial neural signal",
+      "container": "Advances in Neural Information Processing Systems",
+      "year": "2023",
+      "doi": null
+    },
+    {
+      "authors": [
+        "Guohao Zhang",
+        "Ming Zhou",
+        "Shuyi Zhen",
+        "Shaohua Tang",
+        "Zheng Li",
+        "Zonglei Zhen"
+      ],
+      "title": "A large-scale MEG and EEG dataset for object recognition in naturalistic scenes",
+      "container": "Scientific Data",
+      "year": "2025",
+      "doi": "10.1038/s41597-025-05174-7"
+    },
+    {
+      "authors": [],
+      "title": null,
+      "container": "Cross-modal epileptic signal harmonization: Frequency domain mapping quantization for pre-training a unified neurophysiological transformer",
+      "year": "2025",
+      "doi": null
+    },
+    {
+      "authors": [
+        "Yizi Zhang",
+        "Yanchen Wang",
+        "Donato Jiménez-Benetó",
+        "Zixuan Wang",
+        "Mehdi Azabou",
+        "Blake Richards",
+        "Olivier Winter",
+        "Brain International",
+        "Eva Laboratory",
+        "Liam Dyer",
+        "Paninski"
+      ],
+      "title": "Towards a \"universal translator\" for neural dynamics at single-cell, single-spike resolution",
+      "container": "Advances in Neural Information Processing Systems",
+      "year": "2024",
+      "doi": null
+    },
+    {
+      "authors": [
+        "Yizi Zhang",
+        "Yanchen Wang",
+        "Mehdi Azabou",
+        "Alexandre Andre",
+        "Zixuan Wang",
+        "Hanrui Lyu",
+        "Brain International",
+        "Eva Laboratory",
+        "Liam Dyer",
+        "Cole Paninski",
+        "Hurwitz"
+      ],
+      "title": "Neural encoding and decoding at scale",
+      "container": "International Conference on Machine Learning",
+      "year": "2025",
+      "doi": null
+    },
+    {
+      "authors": [
+        "Wei Zhao",
+        "Xiaolu Jiang",
+        "Baocan Zhang",
+        "Shixiao Xiao",
+        "Sujun Weng"
+      ],
+      "title": "CTNet: a convolutional transformer network for EEG-based motor imagery classification",
+      "container": "Scientific Reports",
+      "year": null,
+      "doi": "10.1038/s41598-024-71118-7"
+    },
+    {
+      "authors": [
+        "Hui Zheng",
+        "Haiteng Wang"
+      ],
+      "title": "NeuroCLUS: A foundation model with functional clustering for intracranial neural decoding",
+      "container": "Proceedings of the 43rd International Conference on Machine Learning",
+      "year": "2026",
+      "doi": null
+    },
+    {
+      "authors": [
+        "Hui Zheng",
+        "Hai-Teng Wang",
+        "Wei-Bang Jiang",
+        "Zhong-Tao Chen",
+        "Li He",
+        "Pei-Yang Lin",
+        "Peng-Hu Wei",
+        "Guo-Guang Zhao",
+        "Yun-Zhe Liu"
+      ],
+      "title": "Du-IN: Discrete units-guided mask modeling for decoding speech from Intracranial Neural signals",
+      "container": "Advances in Neural Information Processing Systems",
+      "year": "2024",
+      "doi": null
+    },
+    {
+      "authors": [
+        "Kostas"
+      ],
+      "title": "Barmpas et al., 2026), and recent ones embed each channel with its spatial position to handle heterogeneous sensor layouts",
+      "container": "They include BIOT",
+      "year": "2021",
+      "doi": null
+    },
+    {
+      "authors": [],
+      "title": null,
+      "container": "c), and GeoNIRS and MtReNIRS on fNIRS",
+      "year": "2025",
+      "doi": null
+    },
+    {
+      "authors": [
+        "Xiao Brainomni"
+      ],
+      "title": "Brain-OF (Guo et al., 2026) covers fMRI, EEG and MEG, with a sampler that projects the three devices into one space and a mixture of shared and modality-specific experts. Brain Harmony (BrainHarmonix) (Dong et al., 2025) combines structural and functional MRI. Other multi-device models align brain activity with the representations of pretrained AI models. NeuroBind (Yang et al., 2024a) aligns EEG, fMRI, calcium imaging and spikes with image and text embeddings",
+      "container": "with ECG and PPG) cover scalp and intracranial EEG, while MCSP (",
+      "year": "2025",
+      "doi": null
+    }
+  ]
+}

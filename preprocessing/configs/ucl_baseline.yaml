@@ -1,0 +1,14 @@
+# UCL OPM auditory baseline — model-input reference settings.
+sfreq_target: 200.0
+window_s: 8.0
+patch_s: 0.5
+normalise: true
+clip: 20.0
+keep_non_meg: true
+filter:
+  l_freq: 0.1
+  h_freq: 75.0
+  notch_freqs: [50.0]   # PowerLineFrequency=50 in meg.json
+denoise:
+  reference_regression: false  # enable after checking interference PSD
+  hfc: false                    # requires rigid helmet + good geometry

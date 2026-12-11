@@ -1,0 +1,29 @@
+{
+  "task": "evoked_response",
+  "task_status": "available_unsupervised",
+  "backend": "classical",
+  "protocol": "within_participant",
+  "n_train_windows": 40,
+  "n_val_windows": 10,
+  "n_recordings": 1,
+  "participants": [
+    "unknown-5b76b805"
+  ],
+  "metrics": {
+    "pearson_r": {
+      "mean": -0.022224463212375416,
+      "ci_lo": -0.22567409446773323,
+      "ci_hi": 0.15985988653460304,
+      "n": 10,
+      "unit": "window"
+    },
+    "mse": {
+      "mean": 7.876236427705793,
+      "ci_lo": 1.356570251127946,
+      "ci_hi": 19.5877568317048,
+      "n": 10,
+      "unit": "window"
+    }
+  },
+  "note": "unsupervised sanity metric only \u2014 NOT a task score; no labelled benchmark data exists yet"
+}

@@ -1,0 +1,22 @@
+{
+  "project": "open.neuro.model — OPM-first brain foundation model",
+  "phases_completed": "00-13 (all prompts implemented)",
+  "environment": {"python": ">=3.12", "manager": "uv", "lock": "uv.lock"},
+  "tests": {"count": 80, "command": ".venv/bin/python -m pytest tests/"},
+  "real_experiments": [
+    {"name": "ucl-preprocess-run001", "result": "95ch x 80976 @200Hz, 50 windows", "artifact": "data/ucl_opm_auditory/preprocessed/run-001/"},
+    {"name": "ucl-denoise-comparison", "result": "ref-regression+HFC hurt (broadband PSD +5-18dB); notch-only recommended", "artifact": "data/ucl_opm_auditory/preprocessed/run-002-denoised/"},
+    {"name": "pretrain-smoke-4step", "result": "val_loss 0.6818; checkpoints+manifest written", "artifact": "training smoke (tmp)"},
+    {"name": "benchmark-classical-wp", "result": "pearson_r -0.022 [-0.226,0.160] sanity metric only", "artifact": "eval_runs/ucl-classical-wp/benchmark_results.json"},
+    {"name": "preset-param-counts", "result": "xtiny 2.00M tiny 6.44M small 23.8M base 93.2M total params", "artifact": "research/figures/preset_params.png"}
+  ],
+  "blocked": [
+    "stimulus-conditioned training (no stimulus media in registry)",
+    "labelled benchmark tasks (no labels in registry)",
+    "cross-modal training (only OSE candidate, unvalidated)",
+    "release checkpoint (UCL licence unknown + no trained weights yet)",
+    "multi-study pretraining (1 of 5 datasets preprocessed)"
+  ],
+  "known_bugs_fixed": ["meta.json sfreq reported raw 6000Hz instead of output 200Hz"],
+  "ci": ".github/workflows/pretrain.yml (uv sync; fetch->preprocess->train->upload)"
+}

@@ -1,0 +1,22 @@
+# Phase 08: masked reconstruction + stimulus-conditioned distillation.
+# Requires a recording whose study provides stimulus media + events.
+# UCL auditory has events but NO stimulus media — blocked until a
+# stimulus-bearing dataset (or extracted feature store) is preprocessed.
+model:
+  size: xtiny
+dataset:
+  recordings:
+    - data/ucl_opm_auditory/preprocessed/run-001   # placeholder; needs stimulus features
+stimulus:
+  extractor: wav2vec2-bert-2.0        # or llama-3.2-3b-text / dinov2-large
+  feature_cache: data/features
+  response_delay_s: 0.1               # neural response latency, tune per study
+  clock_offset_s: 0.0
+  weight: 0.5                         # stimulus loss weight vs masked-recon loss
+training:
+  steps: 200
+  batch_size: 4
+  mask_ratio: 0.75
+  lr: 1.0e-4
+  seed: 0
+  out: runs/stimulus-001

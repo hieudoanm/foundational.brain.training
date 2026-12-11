@@ -1,0 +1,646 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>markers grobid corpus — Citation Graph</title>
+    <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+    <style>
+      :root {
+        --bg: #1e1e1e;
+        --panel: #262626;
+        --panel-border: #3a3a3a;
+        --text: #dcddde;
+        --text-dim: #9a9a9a;
+        --accent: #7c6cf0;
+        --edge: rgba(255, 255, 255, 0.08);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: var(--bg);
+        color: var(--text);
+        font:
+          14px/1.5 -apple-system,
+          'Segoe UI',
+          Inter,
+          sans-serif;
+        overflow: hidden;
+      }
+      #graph {
+        position: absolute;
+        inset: 0;
+      }
+      #graph svg {
+        display: block;
+      }
+      .panel {
+        position: absolute;
+        background: var(--panel);
+        border: 1px solid var(--panel-border);
+        border-radius: 8px;
+        padding: 12px 14px;
+        backdrop-filter: blur(6px);
+      }
+      #hud {
+        top: 14px;
+        left: 14px;
+        width: 320px;
+        max-height: calc(100% - 28px);
+        overflow-y: auto;
+      }
+      #hud h1 {
+        font-size: 15px;
+        margin: 0 0 2px;
+        font-weight: 600;
+      }
+      #hud .sub {
+        color: var(--text-dim);
+        font-size: 12px;
+      }
+      #search {
+        width: 100%;
+        margin-top: 10px;
+        padding: 6px 10px;
+        border-radius: 6px;
+        border: 1px solid var(--panel-border);
+        background: var(--bg);
+        color: var(--text);
+        font-size: 13px;
+        outline: none;
+      }
+      #search:focus {
+        border-color: var(--accent);
+      }
+      #yearchart {
+        margin-top: 12px;
+      }
+      #yearchart .bar {
+        fill: var(--accent);
+        opacity: 0.75;
+      }
+      #yearchart .bar:hover {
+        opacity: 1;
+      }
+      #yearchart text {
+        fill: var(--text-dim);
+        font-size: 9px;
+      }
+      .statblock {
+        margin-top: 12px;
+      }
+      .statblock h3 {
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--text-dim);
+        margin: 0 0 6px;
+        font-weight: 600;
+      }
+      .statblock .row {
+        font-size: 12px;
+        padding: 2px 0;
+        display: flex;
+        gap: 6px;
+        align-items: baseline;
+      }
+      .statblock .row .n {
+        color: var(--accent);
+        font-variant-numeric: tabular-nums;
+        min-width: 22px;
+        text-align: right;
+        flex: none;
+      }
+      .statblock .row .t {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .statblock .row .t a {
+        color: var(--text);
+        text-decoration: none;
+      }
+      .statblock .row .t a:hover {
+        color: var(--accent);
+      }
+      #detail {
+        top: 14px;
+        right: 14px;
+        width: 300px;
+        display: none;
+        max-height: calc(100% - 28px);
+        overflow-y: auto;
+      }
+      #detail h2 {
+        font-size: 14px;
+        margin: 0 0 8px;
+      }
+      #detail .row {
+        margin: 4px 0;
+        font-size: 12.5px;
+      }
+      #detail .lbl {
+        color: var(--text-dim);
+        display: inline-block;
+        min-width: 64px;
+      }
+      #detail a {
+        color: var(--accent);
+        text-decoration: none;
+        word-break: break-all;
+      }
+      #detail a:hover {
+        text-decoration: underline;
+      }
+      #detail .close {
+        position: absolute;
+        top: 8px;
+        right: 10px;
+        cursor: pointer;
+        color: var(--text-dim);
+        font-size: 16px;
+      }
+      .legend {
+        position: absolute;
+        bottom: 14px;
+        left: 14px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        max-width: 60%;
+      }
+      .legend span {
+        font-size: 11px;
+        color: var(--text-dim);
+        display: flex;
+        align-items: center;
+        gap: 5px;
+      }
+      .legend i {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        display: inline-block;
+      }
+      .tooltip {
+        position: absolute;
+        pointer-events: none;
+        background: #000a;
+        color: #fff;
+        padding: 4px 8px;
+        border-radius: 5px;
+        font-size: 12px;
+        display: none;
+        max-width: 260px;
+      }
+      #controls {
+        bottom: 14px;
+        right: 14px;
+        display: flex;
+        gap: 8px;
+        align-items: center;
+      }
+      #controls button,
+      #controls select {
+        background: var(--panel);
+        color: var(--text);
+        border: 1px solid var(--panel-border);
+        border-radius: 6px;
+        padding: 5px 10px;
+        font-size: 12px;
+        cursor: pointer;
+      }
+      #controls button:hover,
+      #controls select:hover {
+        border-color: var(--accent);
+      }
+      .dim {
+        opacity: 0.07;
+      }
+      circle {
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="graph"></div>
+    <div id="hud" class="panel">
+      <h1>markers grobid corpus</h1>
+      <div class="sub" id="stats"></div>
+      <input
+        id="search"
+        type="search"
+        placeholder="Filter works, stats and graph…"
+        autocomplete="off"
+      />
+      <div id="yearchart"></div>
+      <div class="statblock">
+        <h3>Most cited in corpus</h3>
+        <div id="top-in"></div>
+      </div>
+      <div class="statblock">
+        <h3>Most citing</h3>
+        <div id="top-out"></div>
+      </div>
+      <div class="statblock">
+        <h3>Top authors</h3>
+        <div id="top-authors"></div>
+      </div>
+    </div>
+    <div id="detail" class="panel">
+      <span class="close" id="detail-close">✕</span>
+      <div id="detail-body"></div>
+    </div>
+    <div id="legend" class="legend"></div>
+    <div id="controls" class="panel">
+      <select id="mindeg" title="Dim nodes below this in-degree">
+        <option value="0">All degrees</option>
+        <option value="1">1+ citations</option>
+        <option value="2">2+ citations</option>
+        <option value="5">5+ citations</option>
+      </select>
+      <button id="showall" style="display: none">Show all nodes</button>
+    </div>
+    <div id="tooltip" class="tooltip"></div>
+    <script>
+      const ALL_NODES = [{"id":"Universal Brain Model","doi":null,"title":"Universal Brain Model: a unified architecture to scale with human brain activity","authors":"Hubert Banville, Stéphane D'ascoli, Simon Dahan, Julien Gadonneix, Bruno Aristimunha, Yohann Benchetrit, Pierre Guetschel, Jérémy Rapin, Marlène Careil, Jarod Lévy, Saarang Panchavati, Antoine Ratouchniak, Linnea Evanson, Lucy Zhang, Elisa Cascardi, Katelyn Begany, Teon Brooks, Josephine Raugel, Sophia Houhamdi, Corentin Bel, Andrea Santos Revilla, Cédric Rommel, Bhargav Kowshik, Juan Cobos Álvarez, Cuong Trinh Manh, Duc Quoc, Nguyen, Julie Bonnaire, Pierre Bourdillon, Christophe Pallier, Thomas Moreau, Arnaud Delorme, Jean-Rémi King","year":"","journal":"","kind":"","cited_by":null,"external":false,"degree":0},{"id":"ext:10.1002/ana.25304","doi":"10.1002/ana.25304","title":"","authors":"","year":"","journal":"","kind":"","cited_by":null,"external":true,"degree":1},{"id":"ext:10.1002/hbm.23730","doi":"10.1002/hbm.23730","title":"","authors":"","year":"","journal":"","kind":"","cited_by":null,"external":true,"degree":1},{"id":"ext:10.1002/jmri.21049","doi":"10.1002/jmri.21049","title":"","authors":"","year":"","journal":"","kind":"","cited_by":null,"external":true,"degree":1},{"id":"ext:10.1007/978-3-031-72667-5_14","doi":"10.1007/978-3-031-72667-5_14","title":"","authors":"","year":"","journal":"","kind":"","cited_by":null,"external":true,"degree":1},{"id":"ext:10.1007/978-3-032-04927-8_19","doi":"10.1007/978-3-032-04927-8_19","title":"","authors":"","year":"","journal":"","kind":"","cited_by":null,"external":true,"degree":1},{"id":"ext:10.1016/S0140-6736(12)61816-9","doi":"10.1016/S0140-6736(12)61816-9","title":"","authors":"","year":"","journal":"","kind":"","cited_by":null,"external":true,"degree":1},{"id":"ext:10.1016/S1053-8119(09)70884-5","doi":"10.1016/S1053-8119(09)70884-5","title":"","authors":"","year":"","journal":"","kind":"","cited_by":null,"external":true,"degree":1},{"id":"ext:10.1016/S1474-4422(19)30321-7","doi":"10.1016/S1474-4422(19)30321-7","title":"","authors":"","year":"","journal":"","kind":"","cited_by":null,"external":true,"degree":1},{"id":"ext:10.1016/j.compmedimag.2026.102817","doi":"10.1016/j.compmedimag.2026.102817","title":"","authors":"","year":"","journal":"","kind":"","cited_by":null,"external":true,"degree":1},{"id":"ext:10.1016/j.jcm.2016.02.012","doi":"10.1016/j.jcm.2016.02.012","title":"","authors":"","year":"","journal":"","kind":"","cited_by":null,"external":true,"degree":1},{"id":"ext:10.1016/j.metrad.2026.100224","doi":"10.1016/j.metrad.2026.100224","title":"","authors":"","year":"","journal":"","kind":"","cited_by":null,"external":true,"degree":1},{"id":"ext:10.1016/j.neucom.2016.01.007","doi":"10.1016/j.neucom.2016.01.007","title":"","authors":"","year":"","journal":"","kind":"","cited_by":null,"external":true,"degree":1},{"id":"ext:10.1016/j.neulet.2009.06.045","doi":"10.1016/j.neulet.2009.06.045","title":"","authors":"","year":"","journal":"","kind":"","cited_by":null,"external":true,"degree":1},{"id":"ext:10.1016/j.neunet.2024.107066","doi":"10.1016/j.neunet.2024.107066","title":"","authors":"","year":"","journal":"","kind":"","cited_by":null,"external":true,"degree":1},{"id":"ext:10.1016/j.neuroimage.2012.02.018","doi":"10.1016/j.neuroimage.2012.02.018","title":"","authors":"","year":"","journal":"","kind":"","cited_by":null,"external":true,"degree":1},{"id":"ext:10.1016/j.neuroimage.2013.04.127","doi":"10.1016/j.neuroimage.2013.04.127","title":"","authors":"","year":"","journal":"","kind":"","cited_by":null,"external":true,"degree":1},{"id":"ext:10.1016/j.neuroimage.2013.05.041","doi":"10.1016/j.neuroimage.2013.05.041","title":"","authors":"","year":"","journal":"","kind":"","cited_by":null,"external":true,"degree":1},{"id":"ext:10.1016/j.neuroimage.2016.09.046","doi":"10.1016/j.neuroimage.2016.09.046","title":"","authors":"","year":"","journal":"","kind":"","cited_by":null,"external":true,"degree":1},{"id":"ext:10.1016/j.neuroimage.2018.09.025","doi":"10.1016/j.neuroimage.2018.09.025","title":"","authors":"","year":"","journal":"","kind":"","cited_by":null,"external":true,"degree":1},{"id":"ext:10.1016/j.neuroimage.2020.117021","doi":"10.1016/j.neuroimage.2020.117021","title":"","authors":"","year":"","journal":"","kind":"","cited_by":null,"external":true,"degree":1},{"id":"ext:10.1016/j.neuron.2013.10.017","doi":"10.1016/j.neuron.2013.10.017","title":"","authors":"","year":"","journal":"","kind":"","cited_by":null,"external":true,"degree":1},{"id":"ext:10.1016/j.neuropsychologia.2009.03.010","doi":"10.1016/j.neuropsychologia.2009.03.010","title":"","authors":"","year":"","journal":"","kind":"","cited_by":null,"external":true,"degree":1},{"id":"ext:10.1037/0033-2909.86.2.420","doi":"10.1037/0033-2909.86.2.420","title":"","authors":"","year":"","journal":"","kind":"","cited_by":null,"external":true,"degree":1},{"id":"ext:10.1037/xlm0001319","doi":"10.1037/xlm0001319","title":"","authors":"","year":"","journal":"","kind":"","cited_by":null,"external":true,"degree":1},{"id":"ext:10.1038/mp.2013.78","doi":"10.1038/mp.2013.78","title":"","authors":"","year":"","journal":"","kind":"","cited_by":null,"external":true,"degree":1},{"id":"ext:10.1038/nature11076","doi":"10.1038/nature11076","title":"","authors":"","year":"","journal":"","kind":"","cited_by":null,"external":true,"degree":1},{"id":"ext:10.1038/nature18933","doi":"10.1038/nature18933","title":"","authors":"","year":"","journal":"","kind":"","cited_by":null,"external":true,"degree":1},{"id":"ext:10.1038/s41467-026-71234-0","doi":"10.1038/s41467-026-71234-0","title":"","authors":"","year":"","journal":"","kind":"","cited_by":null,"external":true,"degree":1},{"id":"ext:10.1038/s41551-026-01666-y","doi":"10.1038/s41551-026-01666-y","title":"","authors":"","year":"","journal":"","kind":"","cited_by":null,"external":true,"degree":1},{"id":"ext:10.1038/s41586-020-2649-2","doi":"10.1038/s41586-020-2649-2","title":"","authors":"","year":"","journal":"","kind":"","cited_by":null,"external":true,"degree":1},{"id":"ext:10.1038/s41586-021-03819-2","doi":"10.1038/s41586-021-03819-2","title":"","authors":"","year":"","journal":"","kind":"","cited_by":null,"external":true,"degree":1},{"id":"ext:10.1038/s41586-023-06094-5","doi":"10.1038/s41586-023-06094-5","title":"","authors":"","year":"","journal":"","kind":"","cited_by":null,"external":true,"degree":1},{"id":"ext:10.1038/s41586-025-08829-y","doi":"10.1038/s41586-025-08829-y","title":"","authors":"","year":"","journal":"","kind":"","cited_by":null,"external":true,"degree":1},{"id":"ext:10.1038/s41591-025-04133-4","doi":"10.1038/s41591-025-04133-4","title":"","authors":"","year":"","journal":"","kind":"","cited_by":null,"external":true,"degree":1},{"id":"ext:10.1038/s41591-026-04680-4","doi":"10.1038/s41591-026-04680-4","title":"","authors":"","year":"","journal":"","kind":"","cited_by":null,"external":true,"degree":1},{"id":"ext:10.1038/s41592-019-0686-2","doi":"10.1038/s41592-019-0686-2","title":"","authors":"","year":"","journal":"","kind":"","cited_by":null,"external":true,"degree":1},{"id":"ext:10.1038/s41593-019-0436-x","doi":"10.1038/s41593-019-0436-x","title":"","authors":"","year":"","journal":"","kind":"","cited_by":null,"external":true,"degree":1},{"id":"ext:10.1038/s41593-021-00962-x","doi":"10.1038/s41593-021-00962-x","title":"","authors":"","year":"","journal":"","kind":"","cited_by":null,"external":true,"degree":1},{"id":"ext:10.1038/s41593-026-02303-2","doi":"10.1038/s41593-026-02303-2","title":"","authors":"","year":"","journal":"","kind":"","cited_by":null,"external":true,"degree":1},{"id":"ext:10.1038/s41597-019-0020-y","doi":"10.1038/s41597-019-0020-y","title":"","authors":"","year":"","journal":"","kind":"","cited_by":null,"external":true,"degree":1},{"id":"ext:10.1038/s41597-020-0364-3","doi":"10.1038/s41597-020-0364-3","title":"","authors":"","year":"","journal":"","kind":"","cited_by":null,"external":true,"degree":1},{"id":"ext:10.1038/s41597-022-01125-8","doi":"10.1038/s41597-022-01125-8","title":"","authors":"","year":"","journal":"","kind":"","cited_by":null,"external":true,"degree":1},{"id":"ext:10.1038/s41597-022-01280-y","doi":"10.1038/s41597-022-01280-y","title":"","authors":"","year":"","journal":"","kind":"","cited_by":null,"external":true,"degree":1},{"id":"ext:10.1038/s41597-023-02471-x","doi":"10.1038/s41597-023-02471-x","title":"","authors":"","year":"","journal":"","kind":"","cited_by":null,"external":true,"degree":1},{"id":"ext:10.1038/s41597-023-02752-5","doi":"10.1038/s41597-023-02752-5","title":"","authors":"","year":"","journal":"","kind":"","cited_by":null,"external":true,"degree":1},{"id":"ext:10.1038/s41597-024-03768-1","doi":"10.1038/s41597-024-03768-1","title":"","authors":"","year":"","journal":"","kind":"","cited_by":null,"external":true,"degree":1},{"id":"ext:10.1038/s41597-024-04187-y","doi":"10.1038/s41597-024-04187-y","title":"","authors":"","year":"","journal":"","kind":"","cited_by":null,"external":true,"degree":1},{"id":"ext:10.1038/s41597-025-05154-x","doi":"10.1038/s41597-025-05154-x","title":"","authors":"","year":"","journal":"","kind":"","cited_by":null,"external":true,"degree":1},{"id":"ext:10.1038/s41597-025-05174-7","doi":"10.1038/s41597-025-05174-7","title":"","authors":"","year":"","journal":"","kind":"","cited_by":null,"external":true,"degree":1},{"id":"ext:10.1038/s41597-025-05462-2","doi":"10.1038/s41597-025-05462-2","title":"","authors":"","year":"","journal":"","kind":"","cited_by":null,"external":true,"degree":1},{"id":"ext:10.1038/s41598-024-71118-7","doi":"10.1038/s41598-024-71118-7","title":"","authors":"","year":"","journal":"","kind":"","cited_by":null,"external":true,"degree":1},{"id":"ext:10.1038/s41746-021-00440-5","doi":"10.1038/s41746-021-00440-5","title":"","authors":"","year":"","journal":"","kind":"","cited_by":null,"external":true,"degree":1},{"id":"ext:10.1038/s42256-023-00714-5","doi":"10.1038/s42256-023-00714-5","title":"","authors":"","year":"","journal":"","kind":"","cited_by":null,"external":true,"degree":1},{"id":"ext:10.1038/sdata.2016.110","doi":"10.1038/sdata.2016.110","title":"","authors":"","year":"","journal":"","kind":"","cited_by":null,"external":true,"degree":1},{"id":"ext:10.1038/sdata.2018.105","doi":"10.1038/sdata.2018.105","title":"","authors":"","year":"","journal":"","kind":"","cited_by":null,"external":true,"degree":1},{"id":"ext:10.1038/sdata.2018.3","doi":"10.1038/sdata.2018.3","title":"","authors":"","year":"","journal":"","kind":"","cited_by":null,"external":true,"degree":1},{"id":"ext:10.1088/1741-2552/aace8c","doi":"10.1088/1741-2552/aace8c","title":"","authors":"","year":"","journal":"","kind":"","cited_by":null,"external":true,"degree":1},{"id":"ext:10.1088/1741-2552/aadea0","doi":"10.1088/1741-2552/aadea0","title":"","authors":"","year":"","journal":"","kind":"","cited_by":null,"external":true,"degree":1},{"id":"ext:10.1088/1741-2560/11/3/035008","doi":"10.1088/1741-2560/11/3/035008","title":"","authors":"","year":"","journal":"","kind":"","cited_by":null,"external":true,"degree":1},{"id":"ext:10.1093/brain/awy035","doi":"10.1093/brain/awy035","title":"","authors":"","year":"","journal":"","kind":"","cited_by":null,"external":true,"degree":1},{"id":"ext:10.1093/database/baac096","doi":"10.1093/database/baac096","title":"","authors":"","year":"","journal":"","kind":"","cited_by":null,"external":true,"degree":1},{"id":"ext:10.1109/10.867928","doi":"10.1109/10.867928","title":"","authors":"","year":"","journal":"","kind":"","cited_by":null,"external":true,"degree":1},{"id":"ext:10.1109/BCI65088.2025.10931275","doi":"10.1109/BCI65088.2025.10931275","title":"","authors":"","year":"","journal":"","kind":"","cited_by":null,"external":true,"degree":1},{"id":"ext:10.1109/CVPR52734.2025.02687","doi":"10.1109/CVPR52734.2025.02687","title":"","authors":"","year":"","journal":"","kind":"","cited_by":null,"external":true,"degree":1},{"id":"ext:10.1109/JBHI.2022.3140531","doi":"10.1109/JBHI.2022.3140531","title":"","authors":"","year":"","journal":"","kind":"","cited_by":null,"external":true,"degree":1},{"id":"ext:10.1109/MCSE.2007.55","doi":"10.1109/MCSE.2007.55","title":"","authors":"","year":"","journal":"","kind":"","cited_by":null,"external":true,"degree":1},{"id":"ext:10.1109/TASLP.2021.3129994","doi":"10.1109/TASLP.2021.3129994","title":"","authors":"","year":"","journal":"","kind":"","cited_by":null,"external":true,"degree":1},{"id":"ext:10.1109/TBME.2009.2012869","doi":"10.1109/TBME.2009.2012869","title":"","authors":"","year":"","journal":"","kind":"","cited_by":null,"external":true,"degree":1},{"id":"ext:10.1109/TBME.2011.2172210","doi":"10.1109/TBME.2011.2172210","title":"","authors":"","year":"","journal":"","kind":"","cited_by":null,"external":true,"degree":1},{"id":"ext:10.1109/TII.2022.3197419","doi":"10.1109/TII.2022.3197419","title":"","authors":"","year":"","journal":"","kind":"","cited_by":null,"external":true,"degree":1},{"id":"ext:10.1109/TIM.2026.3693454","doi":"10.1109/TIM.2026.3693454","title":"","authors":"","year":"","journal":"","kind":"","cited_by":null,"external":true,"degree":1},{"id":"ext:10.1109/TMI.2024.3414476","doi":"10.1109/TMI.2024.3414476","title":"","authors":"","year":"","journal":"","kind":"","cited_by":null,"external":true,"degree":1},{"id":"ext:10.1109/TNSRE.2016.2628057","doi":"10.1109/TNSRE.2016.2628057","title":"","authors":"","year":"","journal":"","kind":"","cited_by":null,"external":true,"degree":1},{"id":"ext:10.1109/TNSRE.2022.3230250","doi":"10.1109/TNSRE.2022.3230250","title":"","authors":"","year":"","journal":"","kind":"","cited_by":null,"external":true,"degree":1},{"id":"ext:10.1109/TNSRE.2023.3330911","doi":"10.1109/TNSRE.2023.3330911","title":"","authors":"","year":"","journal":"","kind":"","cited_by":null,"external":true,"degree":1},{"id":"ext:10.1109/tnsre.2012.2189584","doi":"10.1109/tnsre.2012.2189584","title":"","authors":"","year":"","journal":"","kind":"","cited_by":null,"external":true,"degree":1},{"id":"ext:10.1111/epi.18113","doi":"10.1111/epi.18113","title":"","authors":"","year":"","journal":"","kind":"","cited_by":null,"external":true,"degree":1},{"id":"ext:10.1111/epi.18478","doi":"10.1111/epi.18478","title":"","authors":"","year":"","journal":"","kind":"","cited_by":null,"external":true,"degree":1},{"id":"ext:10.1117/1.NPh.5.1.011008","doi":"10.1117/1.NPh.5.1.011008","title":"","authors":"","year":"","journal":"","kind":"","cited_by":null,"external":true,"degree":1},{"id":"ext:10.1145/3746027.3754996","doi":"10.1145/3746027.3754996","title":"","authors":"","year":"","journal":"","kind":"","cited_by":null,"external":true,"degree":1},{"id":"ext:10.1162/IMAG.a.1301","doi":"10.1162/IMAG.a.1301","title":"","authors":"","year":"","journal":"","kind":"","cited_by":null,"external":true,"degree":1},{"id":"ext:10.1515/bmt-2014-0117","doi":"10.1515/bmt-2014-0117","title":"","authors":"","year":"","journal":"","kind":"","cited_by":null,"external":true,"degree":1},{"id":"ext:10.18653/v1/2020.emnlp-demos.6","doi":"10.18653/v1/2020.emnlp-demos.6","title":"","authors":"","year":"","journal":"","kind":"","cited_by":null,"external":true,"degree":1},{"id":"ext:10.18653/v1/2026.findings-acl.1131","doi":"10.18653/v1/2026.findings-acl.1131","title":"","authors":"","year":"","journal":"","kind":"","cited_by":null,"external":true,"degree":1},{"id":"ext:10.22489/cinc.2018.049","doi":"10.22489/cinc.2018.049","title":"","authors":"","year":"","journal":"","kind":"","cited_by":null,"external":true,"degree":1},{"id":"ext:10.24963/ijcai.2026/612","doi":"10.24963/ijcai.2026/612","title":"","authors":"","year":"","journal":"","kind":"","cited_by":null,"external":true,"degree":1},{"id":"ext:10.25080/Majora-92bf1922-00a","doi":"10.25080/Majora-92bf1922-00a","title":"","authors":"","year":"","journal":"","kind":"","cited_by":null,"external":true,"degree":1},{"id":"ext:10.3217/978-3-99161-014-4-003","doi":"10.3217/978-3-99161-014-4-003","title":"","authors":"","year":"","journal":"","kind":"","cited_by":null,"external":true,"degree":1},{"id":"ext:10.3389/fnhum.2021.653659","doi":"10.3389/fnhum.2021.653659","title":"","authors":"","year":"","journal":"","kind":"","cited_by":null,"external":true,"degree":1},{"id":"ext:10.3389/fnins.2011.00099","doi":"10.3389/fnins.2011.00099","title":"","authors":"","year":"","journal":"","kind":"","cited_by":null,"external":true,"degree":1},{"id":"ext:10.3389/fnins.2012.00055","doi":"10.3389/fnins.2012.00055","title":"","authors":"","year":"","journal":"","kind":"","cited_by":null,"external":true,"degree":1},{"id":"ext:10.3389/fnins.2012.00171","doi":"10.3389/fnins.2012.00171","title":"","authors":"","year":"","journal":"","kind":"","cited_by":null,"external":true,"degree":1},{"id":"ext:10.3389/fnins.2013.00267","doi":"10.3389/fnins.2013.00267","title":"","authors":"","year":"","journal":"","kind":"","cited_by":null,"external":true,"degree":1},{"id":"ext:10.3389/fnrgo.2023.994969","doi":"10.3389/fnrgo.2023.994969","title":"","authors":"","year":"","journal":"","kind":"","cited_by":null,"external":true,"degree":1},{"id":"ext:10.3389/fnsys.2012.00069","doi":"10.3389/fnsys.2012.00069","title":"","authors":"","year":"","journal":"","kind":"","cited_by":null,"external":true,"degree":1},{"id":"ext:10.48550/arXiv.2507.09024","doi":"10.48550/arXiv.2507.09024","title":"","authors":"","year":"","journal":"","kind":"","cited_by":null,"external":true,"degree":1},{"id":"ext:10.48550/arXiv.2602.16072","doi":"10.48550/arXiv.2602.16072","title":"","authors":"","year":"","journal":"","kind":"","cited_by":null,"external":true,"degree":1},{"id":"ext:10.52202/085713-3692","doi":"10.52202/085713-3692","title":"","authors":"","year":"","journal":"","kind":"","cited_by":null,"external":true,"degree":1},{"id":"ext:10.5281/zenodo.10259996","doi":"10.5281/zenodo.10259996","title":"","authors":"","year":"","journal":"","kind":"","cited_by":null,"external":true,"degree":1},{"id":"ext:10.5281/zenodo.8214376","doi":"10.5281/zenodo.8214376","title":"","authors":"","year":"","journal":"","kind":"","cited_by":null,"external":true,"degree":1},{"id":"ext:10.7554/eLife.71774","doi":"10.7554/eLife.71774","title":"","authors":"","year":"","journal":"","kind":"","cited_by":null,"external":true,"degree":1},{"id":"ext:10.7554/eLife.75126","doi":"10.7554/eLife.75126","title":"","authors":"","year":"","journal":"","kind":"","cited_by":null,"external":true,"degree":1},{"id":"ext:10.7554/eLife.78677","doi":"10.7554/eLife.78677","title":"","authors":"","year":"","journal":"","kind":"","cited_by":null,"external":true,"degree":1},{"id":"ext:10.7554/eLife.82580","doi":"10.7554/eLife.82580","title":"","authors":"","year":"","journal":"","kind":"","cited_by":null,"external":true,"degree":1},{"id":"ext:10.7554/elife.70092","doi":"10.7554/elife.70092","title":"","authors":"","year":"","journal":"","kind":"","cited_by":null,"external":true,"degree":1}];
+      const ALL_EDGES = [{"source":"Universal Brain Model","target":"ext:10.1038/s41593-021-00962-x"},{"source":"Universal Brain Model","target":"ext:10.1109/TII.2022.3197419"},{"source":"Universal Brain Model","target":"ext:10.1088/1741-2560/11/3/035008"},{"source":"Universal Brain Model","target":"ext:10.5281/zenodo.8214376"},{"source":"Universal Brain Model","target":"ext:10.1109/TBME.2011.2172210"},{"source":"Universal Brain Model","target":"ext:10.1016/S1474-4422(19)30321-7"},{"source":"Universal Brain Model","target":"ext:10.3389/fnrgo.2023.994969"},{"source":"Universal Brain Model","target":"ext:10.1038/s41597-020-0364-3"},{"source":"Universal Brain Model","target":"ext:10.3389/fnsys.2012.00069"},{"source":"Universal Brain Model","target":"ext:10.1016/S0140-6736(12)61816-9"},{"source":"Universal Brain Model","target":"ext:10.5281/zenodo.10259996"},{"source":"Universal Brain Model","target":"ext:10.1111/epi.18113"},{"source":"Universal Brain Model","target":"ext:10.1038/s42256-023-00714-5"},{"source":"Universal Brain Model","target":"ext:10.1093/database/baac096"},{"source":"Universal Brain Model","target":"ext:10.1038/mp.2013.78"},{"source":"Universal Brain Model","target":"ext:10.7554/eLife.78677"},{"source":"Universal Brain Model","target":"ext:10.48550/arXiv.2602.16072"},{"source":"Universal Brain Model","target":"ext:10.1038/s41597-024-04187-y"},{"source":"Universal Brain Model","target":"ext:10.1109/tnsre.2012.2189584"},{"source":"Universal Brain Model","target":"ext:10.1016/j.neuroimage.2018.09.025"},{"source":"Universal Brain Model","target":"ext:10.1016/S1053-8119(09)70884-5"},{"source":"Universal Brain Model","target":"ext:10.1093/brain/awy035"},{"source":"Universal Brain Model","target":"ext:10.1002/ana.25304"},{"source":"Universal Brain Model","target":"ext:10.1016/j.neuroimage.2020.117021"},{"source":"Universal Brain Model","target":"ext:10.22489/cinc.2018.049"},{"source":"Universal Brain Model","target":"ext:10.1016/j.neuroimage.2013.04.127"},{"source":"Universal Brain Model","target":"ext:10.1038/nature18933"},{"source":"Universal Brain Model","target":"ext:10.1038/s41591-026-04680-4"},{"source":"Universal Brain Model","target":"ext:10.1038/s41597-023-02471-x"},{"source":"Universal Brain Model","target":"ext:10.3389/fnins.2013.00267"},{"source":"Universal Brain Model","target":"ext:10.1016/j.neuropsychologia.2009.03.010"},{"source":"Universal Brain Model","target":"ext:10.3217/978-3-99161-014-4-003"},{"source":"Universal Brain Model","target":"ext:10.1016/j.neulet.2009.06.045"},{"source":"Universal Brain Model","target":"ext:10.24963/ijcai.2026/612"},{"source":"Universal Brain Model","target":"ext:10.1038/s41597-023-02752-5"},{"source":"Universal Brain Model","target":"ext:10.1038/s41586-020-2649-2"},{"source":"Universal Brain Model","target":"ext:10.7554/eLife.82580"},{"source":"Universal Brain Model","target":"ext:10.1038/nature11076"},{"source":"Universal Brain Model","target":"ext:10.1162/IMAG.a.1301"},{"source":"Universal Brain Model","target":"ext:10.1109/MCSE.2007.55"},{"source":"Universal Brain Model","target":"ext:10.3389/fnins.2011.00099"},{"source":"Universal Brain Model","target":"ext:10.1002/jmri.21049"},{"source":"Universal Brain Model","target":"ext:10.1088/1741-2552/aadea0"},{"source":"Universal Brain Model","target":"ext:10.1038/s41586-021-03819-2"},{"source":"Universal Brain Model","target":"ext:10.1109/BCI65088.2025.10931275"},{"source":"Universal Brain Model","target":"ext:10.1038/s41597-025-05154-x"},{"source":"Universal Brain Model","target":"ext:10.1037/xlm0001319"},{"source":"Universal Brain Model","target":"ext:10.1016/j.neucom.2016.01.007"},{"source":"Universal Brain Model","target":"ext:10.1016/j.neuroimage.2016.09.046"},{"source":"Universal Brain Model","target":"ext:10.1109/10.867928"},{"source":"Universal Brain Model","target":"ext:10.1038/s41593-019-0436-x"},{"source":"Universal Brain Model","target":"ext:10.3389/fnins.2012.00171"},{"source":"Universal Brain Model","target":"ext:10.1109/CVPR52734.2025.02687"},{"source":"Universal Brain Model","target":"ext:10.1016/j.jcm.2016.02.012"},{"source":"Universal Brain Model","target":"ext:10.3389/fnhum.2021.653659"},{"source":"Universal Brain Model","target":"ext:10.1088/1741-2552/aace8c"},{"source":"Universal Brain Model","target":"ext:10.1038/s41593-026-02303-2"},{"source":"Universal Brain Model","target":"ext:10.1145/3746027.3754996"},{"source":"Universal Brain Model","target":"ext:10.1016/j.neuron.2013.10.017"},{"source":"Universal Brain Model","target":"ext:10.1038/s41586-023-06094-5"},{"source":"Universal Brain Model","target":"ext:10.7554/eLife.71774"},{"source":"Universal Brain Model","target":"ext:10.25080/Majora-92bf1922-00a"},{"source":"Universal Brain Model","target":"ext:10.7554/eLife.75126"},{"source":"Universal Brain Model","target":"ext:10.1038/s41746-021-00440-5"},{"source":"Universal Brain Model","target":"ext:10.1038/s41597-022-01280-y"},{"source":"Universal Brain Model","target":"ext:10.1038/sdata.2018.105"},{"source":"Universal Brain Model","target":"ext:10.1038/sdata.2016.110"},{"source":"Universal Brain Model","target":"ext:10.1038/s41467-026-71234-0"},{"source":"Universal Brain Model","target":"ext:10.1038/s41597-024-03768-1"},{"source":"Universal Brain Model","target":"ext:10.1109/TBME.2009.2012869"},{"source":"Universal Brain Model","target":"ext:10.1002/hbm.23730"},{"source":"Universal Brain Model","target":"ext:10.1038/s41597-019-0020-y"},{"source":"Universal Brain Model","target":"ext:10.1016/j.compmedimag.2026.102817"},{"source":"Universal Brain Model","target":"ext:10.1109/TNSRE.2016.2628057"},{"source":"Universal Brain Model","target":"ext:10.1038/sdata.2018.3"},{"source":"Universal Brain Model","target":"ext:10.1037/0033-2909.86.2.420"},{"source":"Universal Brain Model","target":"ext:10.1109/TNSRE.2022.3230250"},{"source":"Universal Brain Model","target":"ext:10.48550/arXiv.2507.09024"},{"source":"Universal Brain Model","target":"ext:10.1515/bmt-2014-0117"},{"source":"Universal Brain Model","target":"ext:10.1111/epi.18478"},{"source":"Universal Brain Model","target":"ext:10.3389/fnins.2012.00055"},{"source":"Universal Brain Model","target":"ext:10.1038/s41591-025-04133-4"},{"source":"Universal Brain Model","target":"ext:10.1117/1.NPh.5.1.011008"},{"source":"Universal Brain Model","target":"ext:10.7554/elife.70092"},{"source":"Universal Brain Model","target":"ext:10.1016/j.neuroimage.2013.05.041"},{"source":"Universal Brain Model","target":"ext:10.1016/j.neuroimage.2012.02.018"},{"source":"Universal Brain Model","target":"ext:10.1038/s41592-019-0686-2"},{"source":"Universal Brain Model","target":"ext:10.1038/s41551-026-01666-y"},{"source":"Universal Brain Model","target":"ext:10.1038/s41586-025-08829-y"},{"source":"Universal Brain Model","target":"ext:10.1007/978-3-032-04927-8_19"},{"source":"Universal Brain Model","target":"ext:10.1109/JBHI.2022.3140531"},{"source":"Universal Brain Model","target":"ext:10.1109/TNSRE.2023.3330911"},{"source":"Universal Brain Model","target":"ext:10.1109/TIM.2026.3693454"},{"source":"Universal Brain Model","target":"ext:10.1016/j.neunet.2024.107066"},{"source":"Universal Brain Model","target":"ext:10.18653/v1/2020.emnlp-demos.6"},{"source":"Universal Brain Model","target":"ext:10.1038/s41597-022-01125-8"},{"source":"Universal Brain Model","target":"ext:10.1007/978-3-031-72667-5_14"},{"source":"Universal Brain Model","target":"ext:10.1016/j.metrad.2026.100224"},{"source":"Universal Brain Model","target":"ext:10.1109/TMI.2024.3414476"},{"source":"Universal Brain Model","target":"ext:10.18653/v1/2026.findings-acl.1131"},{"source":"Universal Brain Model","target":"ext:10.52202/085713-3692"},{"source":"Universal Brain Model","target":"ext:10.1038/s41597-025-05462-2"},{"source":"Universal Brain Model","target":"ext:10.1109/TASLP.2021.3129994"},{"source":"Universal Brain Model","target":"ext:10.1038/s41597-025-05174-7"},{"source":"Universal Brain Model","target":"ext:10.1038/s41598-024-71118-7"}];
+      const STATS = {"distinct_authors":33,"doi_refs":105,"max_year":"","min_year":"","references":231,"self_refs":0,"stub_refs":45,"titled":1,"top_authors":[["Andrea Santos Revilla",1],["Antoine Ratouchniak",1],["Arnaud Delorme",1],["Bhargav Kowshik",1],["Bruno Aristimunha",1],["Christophe Pallier",1],["Corentin Bel",1],["Cuong Trinh Manh",1],["Cédric Rommel",1],["Duc Quoc",1]],"top_cited_crossref":[],"top_citing":[["Universal Brain Model: a unified architecture to scale with human brain activity",null,105]],"top_in_cited":[["","10.1002/ana.25304",1],["","10.1002/hbm.23730",1],["","10.1002/jmri.21049",1],["","10.1007/978-3-031-72667-5_14",1],["","10.1007/978-3-032-04927-8_19",1],["","10.1016/S0140-6736(12)61816-9",1],["","10.1016/S1053-8119(09)70884-5",1],["","10.1016/S1474-4422(19)30321-7",1],["","10.1016/j.compmedimag.2026.102817",1],["","10.1016/j.jcm.2016.02.012",1]],"works":1,"years":[]};
+      const MAX_NODES = 400;
+
+      // ---- Corpus stats panel ----
+      const corpusWorks = ALL_NODES.filter((n) => !n.external);
+      const extCount = ALL_NODES.length - corpusWorks.length;
+      document.getElementById('stats').textContent =
+        `${STATS.works} works · ${STATS.references} refs (${STATS.doi_refs} DOI) · ${extCount} external`;
+
+      function esc(s) {
+        return String(s).replace(
+          /[&<>"']/g,
+          (c) =>
+            ({
+              '&': '&amp;',
+              '<': '&lt;',
+              '>': '&gt;',
+              '"': '&quot;',
+              "'": '&#39;'
+            })[c]
+        );
+      }
+      function doiLink(doi) {
+        return doi ? `https://doi.org/${esc(doi)}` : '';
+      }
+
+      function renderList(elId, items, countIdx) {
+        const el = document.getElementById(elId);
+        el.innerHTML = '';
+        items.slice(0, 10).forEach((it) => {
+          const [title, doi, count] = it;
+          const row = document.createElement('div');
+          row.className = 'row';
+          const label = title || doi || 'untitled';
+          row.dataset.text = `${title} ${doi || ''}`.toLowerCase();
+          row.innerHTML = doi
+            ? `<span class="n">${count}</span><span class="t"><a href="${doiLink(doi)}" target="_blank" rel="noopener">${esc(label)}</a></span>`
+            : `<span class="n">${count}</span><span class="t">${esc(label)}</span>`;
+          el.appendChild(row);
+        });
+      }
+      renderList(
+        'top-in',
+        STATS.top_in_cited.map((x) => [x[0], x[1], x[2]])
+      );
+      renderList(
+        'top-out',
+        STATS.top_citing.map((x) => [x[0], x[1], x[2]])
+      );
+      renderList(
+        'top-authors',
+        STATS.top_authors.map((x) => [x[0], '', x[1]])
+      );
+
+      // ---- Year distribution chart (hand-rolled SVG, recomputed under filter) ----
+      const yearChart = d3
+        .select('#yearchart')
+        .append('svg')
+        .attr('width', 292)
+        .attr('height', 90);
+      function drawYears(hist) {
+        yearChart.selectAll('*').remove();
+        if (!hist.length) return;
+        const max = d3.max(hist, (d) => d.count) || 1;
+        const bw = 292 / hist.length;
+        yearChart
+          .selectAll('rect.bar')
+          .data(hist)
+          .join('rect')
+          .attr('class', 'bar')
+          .attr('x', (d, i) => i * bw + 1)
+          .attr('y', (d) => 90 - 14 - (d.count / max) * 62)
+          .attr('width', Math.max(bw - 2, 1))
+          .attr('height', (d) => (d.count / max) * 62 + 2)
+          .append('title')
+          .text((d) => `${d.year}: ${d.count} works`);
+        yearChart
+          .selectAll('text')
+          .data(hist)
+          .join('text')
+          .attr('x', (d, i) => i * bw + bw / 2)
+          .attr('y', 88)
+          .attr('text-anchor', 'middle')
+          .text((d) => d.year.slice(2));
+      }
+      drawYears(STATS.years.map(([year, count]) => ({ year, count })));
+
+      // ---- Graph ----
+      const width = innerWidth,
+        height = innerHeight;
+      const svg = d3
+        .select('#graph')
+        .append('svg')
+        .attr('width', width)
+        .attr('height', height);
+      const zoom = d3
+        .zoom()
+        .scaleExtent([0.05, 8])
+        .on('zoom', (e) => g.attr('transform', e.transform));
+      const g = svg.append('g');
+      svg.call(zoom);
+
+      let nodeSel,
+        linkSel,
+        labelSel,
+        sim,
+        shownCount = 0;
+
+      function nodeColor(n) {
+        if (n.external) return '#5a5a5a';
+        const palette = [
+          '#7c6cf0',
+          '#41b883',
+          '#e8a33d',
+          '#4aa3df',
+          '#e05d5d',
+          '#8bc34a',
+          '#ab47bc',
+          '#26a69a',
+          '#ec407a',
+          '#78909c'
+        ];
+        const groups = [
+          ...new Set(corpusWorks.map((w) => w.kind || 'other'))
+        ].sort();
+        const idx = groups.indexOf(n.kind || 'other');
+        return palette[(idx < 0 ? 0 : idx) % palette.length];
+      }
+      // Legend for kinds present.
+      const legend = document.getElementById('legend');
+      [...new Set(corpusWorks.map((w) => w.kind || 'other'))]
+        .sort()
+        .forEach((k, i) => {
+          const palette = [
+            '#7c6cf0',
+            '#41b883',
+            '#e8a33d',
+            '#4aa3df',
+            '#e05d5d',
+            '#8bc34a',
+            '#ab47bc',
+            '#26a69a',
+            '#ec407a',
+            '#78909c'
+          ];
+          const s = document.createElement('span');
+          s.innerHTML = `<i style="background:${palette[i % palette.length]}"></i>${esc(k)}`;
+          legend.appendChild(s);
+        });
+
+      function renderGraph(nodes, edges) {
+        g.selectAll('*').remove();
+        sim?.stop();
+        const nodeById = new Map(nodes.map((n) => [n.id, n]));
+        const resolved = edges
+          .map((e) => ({
+            source: nodeById.get(e.source),
+            target: nodeById.get(e.target)
+          }))
+          .filter((e) => e.source && e.target);
+
+        sim = d3
+          .forceSimulation(nodes)
+          .force(
+            'link',
+            d3
+              .forceLink(resolved)
+              .id((d) => d.id)
+              .distance(55)
+              .strength(0.5)
+          )
+          .force('charge', d3.forceManyBody().strength(-160))
+          .force(
+            'collide',
+            d3.forceCollide((d) => 3 + Math.sqrt(d.degree) * 2.2).iterations(2)
+          )
+          .force('center', d3.forceCenter(width / 2, height / 2));
+
+        linkSel = g
+          .append('g')
+          .selectAll('line')
+          .data(resolved)
+          .join('line')
+          .attr('stroke', 'var(--edge)')
+          .attr('stroke-width', 0.7);
+        nodeSel = g
+          .append('g')
+          .selectAll('circle')
+          .data(nodes)
+          .join('circle')
+          .attr('r', (d) => 3 + Math.sqrt(d.degree) * 1.6)
+          .attr('fill', nodeColor)
+          .attr('fill-opacity', (d) => (d.external ? 0.45 : 0.9))
+          .call(
+            d3
+              .drag()
+              .on('start', (e, d) => {
+                if (!e.active) sim.alphaTarget(0.3).restart();
+                d.fx = d.x;
+                d.fy = d.y;
+              })
+              .on('drag', (e, d) => {
+                d.fx = e.x;
+                d.fy = e.y;
+              })
+              .on('end', (e, d) => {
+                if (!e.active) sim.alphaTarget(0);
+                d.fx = null;
+                d.fy = null;
+              })
+          );
+        labelSel = g
+          .append('g')
+          .selectAll('text')
+          .data(nodes)
+          .join('text')
+          .text((d) => d.title || d.doi || d.id)
+          .attr('font-size', 10)
+          .attr('fill', '#a8a8a8')
+          .attr('dx', 6)
+          .attr('dy', 3)
+          .style('display', 'none');
+
+        nodeSel
+          .on('mouseover', (e, d) => {
+            labelSel.filter((l) => l === d).style('display', null);
+            const tip = document.getElementById('tooltip');
+            tip.style.display = 'block';
+            tip.textContent = d.title || d.doi || d.id;
+          })
+          .on('mousemove', (e) => {
+            const tip = document.getElementById('tooltip');
+            tip.style.left = e.clientX + 12 + 'px';
+            tip.style.top = e.clientY + 12 + 'px';
+          })
+          .on('mouseout', (e, d) => {
+            labelSel.filter((l) => l === d).style('display', 'none');
+            document.getElementById('tooltip').style.display = 'none';
+          })
+          .on('click', (e, d) => {
+            e.stopPropagation();
+            showDetail(d);
+          });
+
+        sim.on('tick', () => {
+          linkSel
+            .attr('x1', (d) => d.source.x)
+            .attr('y1', (d) => d.source.y)
+            .attr('x2', (d) => d.target.x)
+            .attr('y2', (d) => d.target.y);
+          nodeSel.attr('cx', (d) => d.x).attr('cy', (d) => d.y);
+          labelSel.attr('x', (d) => d.x).attr('y', (d) => d.y);
+        });
+      }
+
+      // Initial view: top-MAX_NODES nodes by in-degree, edges among them only.
+      function topSubset() {
+        const nodes = [...ALL_NODES]
+          .sort((a, b) => b.degree - a.degree)
+          .slice(0, MAX_NODES);
+        const ids = new Set(nodes.map((n) => n.id));
+        const edges = ALL_EDGES.filter(
+          (e) => ids.has(e.source) && ids.has(e.target)
+        );
+        return { nodes, edges };
+      }
+      (function init() {
+        if (ALL_NODES.length <= MAX_NODES) {
+          renderGraph(ALL_NODES, ALL_EDGES);
+          shownCount = ALL_NODES.length;
+        } else {
+          const { nodes, edges } = topSubset();
+          renderGraph(nodes, edges);
+          shownCount = nodes.length;
+          const btn = document.getElementById('showall');
+          btn.style.display = '';
+          btn.textContent = `Show all ${ALL_NODES.length} nodes`;
+          btn.onclick = () => {
+            renderGraph(ALL_NODES, ALL_EDGES);
+            btn.style.display = 'none';
+          };
+        }
+      })();
+      svg.on(
+        'click',
+        () => (document.getElementById('detail').style.display = 'none')
+      );
+
+      function showDetail(d) {
+        const el = document.getElementById('detail');
+        const body = document.getElementById('detail-body');
+        const row = (lbl, val) =>
+          val
+            ? `<div class="row"><span class="lbl">${lbl}</span>${val}</div>`
+            : '';
+        body.innerHTML =
+          `<h2>${esc(d.title || 'Untitled')}</h2>` +
+          row(
+            'DOI',
+            d.doi
+              ? `<a href="https://doi.org/${esc(d.doi)}" target="_blank" rel="noopener">${esc(d.doi)}</a>`
+              : ''
+          ) +
+          row('Authors', esc(d.authors)) +
+          row('Year', esc(d.year)) +
+          row('Journal', esc(d.journal)) +
+          row('Type', esc(d.kind)) +
+          row('Cited by', d.cited_by ?? '') +
+          row('Citations in', d.degree) +
+          (d.external
+            ? `<div class="row" style="color:var(--text-dim)">External work — not in corpus</div>`
+            : '');
+        el.style.display = 'block';
+      }
+      document.getElementById('detail-close').onclick = () =>
+        (document.getElementById('detail').style.display = 'none');
+
+      // ---- Unified filter: graph + stats panel share one query ----
+      const search = document.getElementById('search');
+      const mindeg = document.getElementById('mindeg');
+      let matchSet = null;
+
+      function applyFilter() {
+        const q = search.value.trim().toLowerCase();
+        matchSet = q ? new Set() : null;
+        if (q) {
+          ALL_NODES.forEach((n) => {
+            const hay = [n.title, n.doi, n.authors, n.journal, n.kind]
+              .join(' ')
+              .toLowerCase();
+            if (hay.includes(q)) matchSet.add(n.id);
+          });
+        }
+        // Graph dimming (only rendered subset).
+        if (nodeSel) {
+          nodeSel.classed(
+            'dim',
+            (d) => (matchSet && !matchSet.has(d.id)) || d.degree < +mindeg.value
+          );
+          linkSel.classed(
+            'dim',
+            (d) =>
+              matchSet &&
+              !(matchSet.has(d.source.id) && matchSet.has(d.target.id))
+          );
+        }
+        // Stats panel: filter top lists + recompute year chart over matched works.
+        document.querySelectorAll('.statblock .row').forEach((r) => {
+          r.style.display = !q || r.dataset.text.includes(q) ? '' : 'none';
+        });
+        const matched = matchSet
+          ? corpusWorks.filter((n) => matchSet.has(n.id))
+          : corpusWorks;
+        const histMap = new Map();
+        matched.forEach((n) => {
+          if (n.year) histMap.set(n.year, (histMap.get(n.year) || 0) + 1);
+        });
+        drawYears(
+          [...histMap.entries()]
+            .sort()
+            .map(([year, count]) => ({ year, count }))
+        );
+        document.getElementById('stats').textContent = q
+          ? `${matched.length} of ${STATS.works} works match "${search.value.trim()}"`
+          : `${STATS.works} works · ${STATS.references} refs (${STATS.doi_refs} DOI) · ${extCount} external`;
+      }
+      search.addEventListener('input', applyFilter);
+      mindeg.addEventListener('change', applyFilter);
+
+      addEventListener('resize', () =>
+        svg.attr('width', innerWidth).attr('height', innerHeight)
+      );
+    </script>
+  </body>
+</html>
