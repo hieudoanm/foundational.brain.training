@@ -4,6 +4,9 @@ recordings:
   - path: "data/mendeley_p3dfxmky46/preprocessed/ds_*"
     study_id: mendeley_stepping
     weight: 1.0
+  - path: "data/mendeley_p3dfxmky46/preprocessed/sub-*"   # OP00159 runs lack ds_ prefix
+    study_id: mendeley_stepping
+    weight: 1.0
 split:
   mode: participant      # 3 participants -> ~1 held out for val
   val_fraction: 0.34
