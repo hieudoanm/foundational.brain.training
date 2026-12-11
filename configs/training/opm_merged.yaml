@@ -1,0 +1,33 @@
+# First merged-corpus run: masked reconstruction + stimulus distillation
+# on Mendeley + video-MEG + UCL (tiny preset).
+meg_only: true
+batch_size: 8
+grad_accum: 1
+grad_clip: 1.0
+max_steps: 2000
+log_every: 20
+ckpt_every: 250
+val_every: 100
+val_batches: 8
+loss: mse
+amp: true
+masking:
+  ratio: 0.75
+  strategy: random
+  block_size: 4
+  generator_seed: 0
+model:
+  preset: tiny
+tokenizer:
+  patch_samples: 100
+  d_model: 128
+optim:
+  lr: 1.0e-4
+  weight_decay: 0.05
+  betas: [0.9, 0.95]
+  pct_start: 0.1
+stimulus:
+  weight: 0.5
+  metric: cosine+mse
+  response_delay_s: 0.1
+  clock_offset_s: 0.0

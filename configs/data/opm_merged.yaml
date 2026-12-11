@@ -1,0 +1,22 @@
+# Merged OPM-MEG pretraining set — all usable preprocessed public runs.
+# Participant-level holdout across the union; stimulus features (where
+# present) attach per-recording via <run>/stimulus_features.npz.
+recordings:
+  - path: "data/mendeley_p3dfxmky46/preprocessed/*"
+    study_id: mendeley_stepping
+    weight: 1.0
+  - path: "data/zenodo_8161058/preprocessed/*"
+    study_id: video_meg
+    weight: 1.0
+  - path: "data/ucl_opm_auditory/preprocessed/run-001"
+    study_id: ucl_auditory
+    weight: 1.0
+  # NOTE: run-002-denoised excluded — same sub-002 recording, near-duplicate
+split:
+  mode: participant
+  val_fraction: 0.2
+  seed: 0
+sampling:
+  strategy: weighted
+training:
+  distributed: false

@@ -1,0 +1,86 @@
+name: Pipeline - OPM Merged Corpus
+# First merged-corpus run: masked reconstruction + stimulus distillation
+# over Mendeley + video-MEG + UCL preprocessed runs (participant holdout).
+# Reuses existing caches; only stimuli extraction + training are new work.
+on:
+  workflow_dispatch:
+concurrency:
+  group: pipeline-opm-merged
+  cancel-in-progress: true
+jobs:
+  stimuli:
+    uses: ./.github/workflows/_stimuli.yml
+    with:
+      dataset: zenodo_8161058
+      extractor: dinov2-base
+      sample_fps: "3"
+  train:
+    name: Train merged corpus
+    needs: stimuli
+    runs-on: ubuntu-latest
+    env:
+      PYTHONPATH: foundational-fetch:foundational-set:foundational-train:foundational-bench:foundational-report
+    timeout-minutes: 300
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Python + uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+      - name: Install deps
+        run: uv sync --frozen
+      - name: Restore Mendeley preprocessed (raw cache contains it)
+        uses: actions/cache@v4
+        with:
+          path: data/mendeley_p3dfxmky46
+          key: mendeley-p3dfxmky46-v4-meg
+          restore-keys: mendeley-p3dfxmky46-
+      - name: Restore video-MEG preprocessed cache
+        uses: actions/cache@v4
+        with:
+          path: data/zenodo_8161058/preprocessed
+          key: set-zenodo_8161058-v1
+          restore-keys: set-zenodo_8161058-
+      - name: Restore UCL preprocessed cache
+        uses: actions/cache@v4
+        with:
+          path: data/ucl_opm_auditory/preprocessed
+          key: set-ucl_opm_auditory-v1
+          restore-keys: set-ucl_opm_auditory-
+      - name: Download stimulus features
+        uses: actions/download-artifact@v4
+        with:
+          name: stim-zenodo_8161058
+          path: stim_in/
+      - name: Inject stimulus_features.npz into run dirs
+        run: |
+          find stim_in -name stimulus_features.npz | while read f; do
+            run=$(basename $(dirname "$f"))
+            dest="data/zenodo_8161058/preprocessed/$run/stimulus_features.npz"
+            mkdir -p "$(dirname "$dest")"
+            cp "$f" "$dest"
+            echo "injected $dest"
+          done
+      - name: Merged-corpus training
+        run: |
+          .venv/bin/python -m foundational_train.training.pretrain \
+            --config configs/training/opm_merged.yaml \
+            --data-config configs/data/opm_merged.yaml \
+            --out runs/multi-opm_merged
+      - name: Export release checkpoint
+        run: |
+          .venv/bin/python -m foundational_train.inference.export \
+            runs/multi-opm_merged --out runs/multi-opm_merged/release.pt
+      - name: Upload checkpoints + logs
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: train-opm_merged-multi
+          path: |
+            runs/multi-opm_merged/**/checkpoint*.pt
+            runs/multi-opm_merged/**/encoder*.pt
+            runs/multi-opm_merged/release.pt
+            runs/multi-opm_merged/**/release.pt
+            runs/multi-opm_merged/**/run_manifest.json
+            runs/multi-opm_merged/**/train_log.jsonl
