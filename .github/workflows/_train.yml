@@ -1,0 +1,82 @@
+name: _train (reusable)
+# Stage 3 — foundational-train: masked-reconstruction pretraining.
+# mode=single uses --recording; mode=multi uses --data-config (participant holdout).
+on:
+  workflow_call:
+    inputs:
+      dataset:
+        required: true
+        type: string
+      mode:
+        required: true
+        type: string   # single | multi
+      recording:
+        required: false
+        type: string
+        default: ""
+      data_config:
+        required: false
+        type: string
+        default: ""
+      training_config:
+        required: true
+        type: string
+jobs:
+  train:
+    name: Train (${{ inputs.mode }}) — ${{ inputs.dataset }}
+    runs-on: ubuntu-latest
+    env:
+      PYTHONPATH: foundational-fetch:foundational-set:foundational-train:foundational-bench:foundational-report
+      DATASET: ${{ inputs.dataset }}
+      MODE: ${{ inputs.mode }}
+      RECORDING: ${{ inputs.recording }}
+      DATA_CONFIG: ${{ inputs.data_config }}
+      TRAINING_CONFIG: ${{ inputs.training_config }}
+    timeout-minutes: 300
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Python + uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+      - name: Install deps
+        run: uv sync --frozen
+      - name: Restore preprocessed cache
+        uses: actions/cache@v4
+        with:
+          path: data/${{ inputs.dataset }}/preprocessed
+          key: set-${{ inputs.dataset }}-v1
+          restore-keys: set-${{ inputs.dataset }}-
+      - name: Masked-reconstruction training
+        run: |
+          if [ "$MODE" = "multi" ]; then
+            .venv/bin/python -m foundational_train.training.pretrain \
+              --config "$TRAINING_CONFIG" --data-config "$DATA_CONFIG" \
+              --out "runs/multi-$DATASET"
+          else
+            .venv/bin/python -m foundational_train.training.pretrain \
+              --config "$TRAINING_CONFIG" --recording "$RECORDING" \
+              --out "runs/single-$DATASET"
+          fi
+      - name: Write training summary
+        if: always()
+        run: |
+          {
+            echo "## Training summary — $DATASET ($MODE)"
+            echo ""
+            for l in runs/*-$DATASET*/train_log.jsonl runs/*/train_log.jsonl; do
+              [ -f "$l" ] || continue
+              echo "- $l: $(grep val_loss "$l" | tail -1)"
+            done
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload checkpoints + logs
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: train-${{ inputs.dataset }}-${{ inputs.mode }}
+          path: |
+            runs/**/checkpoint*.pt
+            runs/**/encoder*.pt
+            runs/**/run_manifest.json
+            runs/**/train_log.jsonl

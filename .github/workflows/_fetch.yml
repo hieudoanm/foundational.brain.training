@@ -1,0 +1,78 @@
+name: _fetch (reusable)
+# Stage 1 — foundational-fetch: download + validate a registry dataset,
+# cache it for downstream set/train/bench/report jobs.
+on:
+  workflow_call:
+    inputs:
+      dataset:
+        required: true
+        type: string
+      include:
+        description: "optional comma-separated file globs for fetch --include"
+        required: false
+        type: string
+        default: ""
+      unzip_to:
+        description: "optional subdir inside data/<dataset> to unzip archives into"
+        required: false
+        type: string
+        default: ""
+jobs:
+  fetch:
+    name: Fetch + validate ${{ inputs.dataset }}
+    runs-on: ubuntu-latest
+    env:
+      PYTHONPATH: foundational-fetch:foundational-set:foundational-train:foundational-bench:foundational-report
+      DATASET: ${{ inputs.dataset }}
+      INCLUDE: ${{ inputs.include }}
+      UNZIP_TO: ${{ inputs.unzip_to }}
+    timeout-minutes: 240
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Python + uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+      - name: Install deps
+        run: uv sync --frozen
+      - name: Restore dataset cache
+        uses: actions/cache@v4
+        with:
+          path: data/${{ inputs.dataset }}
+          key: dataset-${{ inputs.dataset }}-v1
+          restore-keys: dataset-${{ inputs.dataset }}-
+      - name: Fetch dataset files
+        run: |
+          args="$DATASET --yes"
+          [ -n "$INCLUDE" ] && args="$args --include \"$INCLUDE\""
+          .venv/bin/python -m foundational_fetch.cli fetch $args
+      - name: Unzip archives (if requested)
+        if: inputs.unzip_to != ''
+        run: |
+          cd "data/$DATASET" && mkdir -p "$UNZIP_TO" && unzip -o -q *.zip -d "$UNZIP_TO" || true
+      - name: Validate downloaded files
+        run: |
+          .venv/bin/python -m foundational_fetch.cli validate \
+            "data/$DATASET" --id "$DATASET" \
+            --out "validation_$DATASET.json" || true
+      - name: Inventory + step summary
+        run: |
+          find "data/$DATASET" -type f | sed 's/.*\.//' | sort | uniq -c | sort -rn | head -20
+          du -sh "data/$DATASET"
+          if [ -f "validation_$DATASET.json" ]; then
+            {
+              echo "## Fetch summary — $DATASET"
+              echo '```json'
+              head -c 4000 "validation_$DATASET.json"
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Upload validation report
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fetch-${{ inputs.dataset }}-report
+          path: |
+            validation_${{ inputs.dataset }}.json
+            data/${{ inputs.dataset }}/manifest.json

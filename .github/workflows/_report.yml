@@ -1,0 +1,49 @@
+name: _report (reusable)
+# Stage 5 — foundational-report: per-run QC + event alignment +
+# evoked-response probe -> self-contained HTML + JSON records.
+on:
+  workflow_call:
+    inputs:
+      dataset:
+        required: true
+        type: string
+jobs:
+  report:
+    name: Report — ${{ inputs.dataset }}
+    runs-on: ubuntu-latest
+    env:
+      PYTHONPATH: foundational-fetch:foundational-set:foundational-train:foundational-bench:foundational-report
+      DATASET: ${{ inputs.dataset }}
+    timeout-minutes: 120
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Python + uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+      - name: Install deps
+        run: uv sync --frozen
+      - name: Restore preprocessed cache
+        uses: actions/cache@v4
+        with:
+          path: data/${{ inputs.dataset }}/preprocessed
+          key: set-${{ inputs.dataset }}-v1
+          restore-keys: set-${{ inputs.dataset }}-
+      - name: Generate reports for every run
+        run: |
+          mkdir -p reports
+          for d in "data/$DATASET"/preprocessed/*/; do
+            [ -f "$d/meta.json" ] || continue
+            n=$(basename "$d")
+            echo "=== report $n"
+            .venv/bin/python -m foundational_report "$d" \
+              --out "reports/$n.html" --json "reports/$n.json" \
+              || echo "REPORT FAILED for $n (continuing)"
+          done
+      - name: Upload reports
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: report-${{ inputs.dataset }}
+          path: reports/**

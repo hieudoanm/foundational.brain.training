@@ -1,0 +1,105 @@
+name: _set (reusable)
+# Stage 2 — foundational-set: preprocess recordings into Zarr+meta runs,
+# cache the preprocessed tree for train/bench/report.
+on:
+  workflow_call:
+    inputs:
+      dataset:
+        required: true
+        type: string
+      config:
+        description: "preprocessing config path"
+        required: true
+        type: string
+      find_pattern:
+        description: "glob for raw recordings when targets is empty"
+        required: false
+        type: string
+        default: "*_meg.bin"
+      targets:
+        description: "explicit recording paths (space-separated); overrides find_pattern"
+        required: false
+        type: string
+        default: ""
+      out_name:
+        description: "output dir name under preprocessed/ for a single explicit target"
+        required: false
+        type: string
+        default: ""
+jobs:
+  preprocess:
+    name: Preprocess ${{ inputs.dataset }}
+    runs-on: ubuntu-latest
+    env:
+      PYTHONPATH: foundational-fetch:foundational-set:foundational-train:foundational-bench:foundational-report
+      DATASET: ${{ inputs.dataset }}
+      CONFIG: ${{ inputs.config }}
+      FIND_PATTERN: ${{ inputs.find_pattern }}
+      TARGETS: ${{ inputs.targets }}
+      OUT_NAME: ${{ inputs.out_name }}
+    timeout-minutes: 300
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Python + uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+      - name: Install deps
+        run: uv sync --frozen
+      - name: Restore raw dataset cache
+        uses: actions/cache@v4
+        with:
+          path: data/${{ inputs.dataset }}
+          key: dataset-${{ inputs.dataset }}-v1
+          restore-keys: dataset-${{ inputs.dataset }}-
+      - name: Discover recordings
+        run: |
+          if [ -n "$TARGETS" ]; then
+            echo "$TARGETS" | tr ' ' '\n' > targets.txt
+          else
+            find "data/$DATASET" -type f -name "$FIND_PATTERN" | sort > targets.txt
+          fi
+          wc -l targets.txt && cat targets.txt
+      - name: Preprocess each recording
+        run: |
+          i=0
+          while read -r t; do
+            [ -z "$t" ] && continue
+            i=$((i+1))
+            if [ -n "$OUT_NAME" ] && [ "$i" -eq 1 ]; then
+              name="$OUT_NAME"
+            elif [[ "$t" == *_meg.bin ]]; then
+              name=$(basename "$t" _meg.bin)
+            else
+              name=$(basename "$t")
+            fi
+            out="data/$DATASET/preprocessed/$name"
+            echo "=== run $i: $t -> $out"
+            .venv/bin/python -m foundational_set "$t" "$out" \
+              --config "$CONFIG" \
+              || echo "PREPROCESS FAILED for $t (continuing)"
+          done < targets.txt
+          {
+            echo "## Preprocessing summary — $DATASET"
+            echo ""
+            echo "| run | channels | windows | status |"
+            echo "|---|---|---|---|"
+            for d in "data/$DATASET"/preprocessed/*/; do
+              [ -f "$d/meta.json" ] || continue
+              .venv/bin/python -c "import json,sys,os; m=json.load(open(os.path.join(sys.argv[1],'meta.json'))); print('| %s | %s | %s | ok |' % (os.path.basename(sys.argv[1].rstrip('/')), m.get('n_channels','?'), m['windows']['n_windows']))" "$d"
+            done
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Save preprocessed cache
+        uses: actions/cache/save@v4
+        with:
+          path: data/${{ inputs.dataset }}/preprocessed
+          key: set-${{ inputs.dataset }}-v1
+      - name: Upload preprocessing metadata
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: set-${{ inputs.dataset }}-meta
+          path: |
+            targets.txt
+            data/${{ inputs.dataset }}/preprocessed/*/meta.json

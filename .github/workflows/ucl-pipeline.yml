@@ -1,0 +1,30 @@
+name: UCL Pipeline (fetch → set → train → report)
+on:
+  workflow_dispatch:
+jobs:
+  fetch:
+    uses: ./.github/workflows/_fetch.yml
+    with:
+      dataset: ucl_opm_auditory
+      unzip_to: extracted
+  set:
+    uses: ./.github/workflows/_set.yml
+    needs: fetch
+    with:
+      dataset: ucl_opm_auditory
+      config: foundational-set/foundational_set/configs/ucl_baseline.yaml
+      targets: data/ucl_opm_auditory/extracted/auditory_OPM_stationary/sub-002/ses-001/meg
+      out_name: run-001
+  train:
+    uses: ./.github/workflows/_train.yml
+    needs: set
+    with:
+      dataset: ucl_opm_auditory
+      mode: single
+      recording: data/ucl_opm_auditory/preprocessed/run-001
+      training_config: configs/training/masked_reconstruction.yaml
+  report:
+    uses: ./.github/workflows/_report.yml
+    needs: set
+    with:
+      dataset: ucl_opm_auditory

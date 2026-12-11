@@ -1,0 +1,56 @@
+name: _bench (reusable)
+# Stage 4 — foundational-bench: classical-baseline benchmark over all
+# preprocessed runs of a dataset.
+on:
+  workflow_call:
+    inputs:
+      dataset:
+        required: true
+        type: string
+      task:
+        required: false
+        type: string
+        default: "evoked_response"
+      protocol:
+        required: false
+        type: string
+        default: "within_participant"
+jobs:
+  bench:
+    name: Benchmark (${{ inputs.task }}) — ${{ inputs.dataset }}
+    runs-on: ubuntu-latest
+    env:
+      PYTHONPATH: foundational-fetch:foundational-set:foundational-train:foundational-bench:foundational-report
+      DATASET: ${{ inputs.dataset }}
+      TASK: ${{ inputs.task }}
+      PROTOCOL: ${{ inputs.protocol }}
+    timeout-minutes: 180
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Python + uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+      - name: Install deps
+        run: uv sync --frozen
+      - name: Restore preprocessed cache
+        uses: actions/cache@v4
+        with:
+          path: data/${{ inputs.dataset }}/preprocessed
+          key: set-${{ inputs.dataset }}-v1
+          restore-keys: set-${{ inputs.dataset }}-
+      - name: Run benchmark (classical baseline)
+        run: |
+          recs=$(ls -d "data/$DATASET"/preprocessed/*/ | tr '\n' ' ')
+          echo "recordings: $recs"
+          .venv/bin/python -m foundational_bench.run_benchmark \
+            --recordings $recs --backend classical \
+            --task "$TASK" --protocol "$PROTOCOL" \
+            --out "eval_runs/$DATASET-$TASK"
+      - name: Upload benchmark results
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bench-${{ inputs.dataset }}-${{ inputs.task }}
+          path: eval_runs/${{ inputs.dataset }}-${{ inputs.task }}/**

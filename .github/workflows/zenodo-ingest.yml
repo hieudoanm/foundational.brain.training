@@ -7,46 +7,8 @@ on:
         required: true
         default: "zenodo_11126593"
 jobs:
-  ingest:
-    name: Fetch and validate ${{ inputs.dataset }}
-    runs-on: ubuntu-latest
-    env:
-      PYTHONPATH: foundational-fetch:foundational-set:foundational-train:foundational-bench:foundational-report
-    timeout-minutes: 240
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-      - name: Set up Python + uv
-        uses: astral-sh/setup-uv@v5
-        with:
-          python-version: "3.12"
-      - name: Install deps
-        run: uv sync --frozen
-      - name: Fetch dataset
-        run: |
-          .venv/bin/python -m foundational_fetch.cli fetch "${{ inputs.dataset }}" --yes
-      - name: Validate downloaded files
-        run: |
-          .venv/bin/python -m foundational_fetch.cli validate \
-            "data/${{ inputs.dataset }}" --id "${{ inputs.dataset }}" \
-            --out "validation_${{ inputs.dataset }}.json" || true
-      - name: Inventory
-        run: |
-          find "data/${{ inputs.dataset }}" -type f | sed 's/.*\.//' | sort | uniq -c | sort -rn | head -20
-          du -sh "data/${{ inputs.dataset }}"
-          if [ -f "validation_${{ inputs.dataset }}.json" ]; then
-            {
-              echo "## Validation summary — ${{ inputs.dataset }}"
-              echo '```json'
-              head -c 4000 "validation_${{ inputs.dataset }}.json"
-              echo '```'
-            } >> "$GITHUB_STEP_SUMMARY"
-          fi
-      - name: Upload validation report
-        uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: zenodo-${{ inputs.dataset }}-validation
-          path: |
-            validation_${{ inputs.dataset }}.json
-            data/${{ inputs.dataset }}/manifest.json
+  fetch:
+    uses: ./.github/workflows/_fetch.yml
+    with:
+      dataset: ${{ inputs.dataset }}
+      unzip_to: extracted

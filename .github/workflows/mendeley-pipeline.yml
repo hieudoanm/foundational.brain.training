@@ -1,0 +1,35 @@
+name: Mendeley Pipeline (fetch → set → train → bench + report)
+on:
+  workflow_dispatch:
+jobs:
+  fetch:
+    uses: ./.github/workflows/_fetch.yml
+    with:
+      dataset: mendeley_p3dfxmky46
+      include: "*_meg.bin,*_meg.json,*channels.tsv,*events.tsv,*participants.tsv,*coordsystem.json,*dataset_description.json"
+  set:
+    uses: ./.github/workflows/_set.yml
+    needs: fetch
+    with:
+      dataset: mendeley_p3dfxmky46
+      config: foundational-set/foundational_set/configs/mendeley_baseline.yaml
+      find_pattern: "*_meg.bin"
+  train:
+    uses: ./.github/workflows/_train.yml
+    needs: set
+    with:
+      dataset: mendeley_p3dfxmky46
+      mode: multi
+      data_config: configs/data/mendeley_multi.yaml
+      training_config: configs/training/mendeley_multi.yaml
+  bench:
+    uses: ./.github/workflows/_bench.yml
+    needs: set
+    with:
+      dataset: mendeley_p3dfxmky46
+      task: evoked_response
+  report:
+    uses: ./.github/workflows/_report.yml
+    needs: set
+    with:
+      dataset: mendeley_p3dfxmky46
