@@ -69,6 +69,21 @@ def _verify(path: Path, remote: RemoteFile) -> bool | None:
     return None
 
 
+def _open_stream(session: requests.Session, url: str, headers: dict):
+    """GET with stream=True; on 403 retry via cloudscraper (Cloudflare-
+    protected hosts like data.mendeley.com challenge plain clients)."""
+    r = session.get(url, headers=headers, stream=True, timeout=60)
+    if r.status_code == 403:
+        try:
+            import cloudscraper
+            r.close()
+            r = cloudscraper.create_scraper().get(
+                url, headers=headers, stream=True, timeout=60)
+        except ImportError:
+            pass
+    return r
+
+
 def fetch_file(
     remote: RemoteFile,
     dest_dir: Path,
@@ -94,7 +109,7 @@ def fetch_file(
 
     for attempt in range(MAX_RETRIES):
         try:
-            with session.get(remote.url, headers=headers, stream=True, timeout=60) as r:
+            with _open_stream(session, remote.url, headers) as r:
                 if offset and r.status_code == 200:
                     offset = 0  # server ignored Range: restart
                     headers = {}
