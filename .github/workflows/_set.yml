@@ -26,6 +26,16 @@ on:
         required: false
         type: string
         default: ""
+      cache_key:
+        description: "override raw-dataset cache key (reuse an existing cache)"
+        required: false
+        type: string
+        default: ""
+      skip_existing:
+        description: "skip preprocessing when >= targets already have meta.json"
+        required: false
+        type: boolean
+        default: false
 jobs:
   preprocess:
     name: Preprocess ${{ inputs.dataset }}
@@ -37,6 +47,8 @@ jobs:
       FIND_PATTERN: ${{ inputs.find_pattern }}
       TARGETS: ${{ inputs.targets }}
       OUT_NAME: ${{ inputs.out_name }}
+      CACHE_KEY: ${{ inputs.cache_key }}
+      SKIP_EXISTING: ${{ inputs.skip_existing }}
     timeout-minutes: 300
     steps:
       - name: Checkout repository
@@ -51,8 +63,8 @@ jobs:
         uses: actions/cache@v4
         with:
           path: data/${{ inputs.dataset }}
-          key: dataset-${{ inputs.dataset }}-v1
-          restore-keys: dataset-${{ inputs.dataset }}-
+          key: ${{ inputs.cache_key != '' && inputs.cache_key || format('dataset-{0}-v1', inputs.dataset) }}
+          restore-keys: ${{ inputs.cache_key != '' && inputs.cache_key || format('dataset-{0}-', inputs.dataset) }}
       - name: Discover recordings
         run: |
           if [ -n "$TARGETS" ]; then
@@ -63,6 +75,12 @@ jobs:
           wc -l targets.txt && cat targets.txt
       - name: Preprocess each recording
         run: |
+          n_meta=$(ls "data/$DATASET"/preprocessed/*/meta.json 2>/dev/null | wc -l)
+          n_targets=$(grep -c . targets.txt || true)
+          if [ "$SKIP_EXISTING" = "true" ] && [ "$n_meta" -ge "$n_targets" ] && [ "$n_targets" -gt 0 ]; then
+            echo "preprocessed runs already present ($n_meta >= $n_targets) — skipping"
+            exit 0
+          fi
           i=0
           while read -r t; do
             [ -z "$t" ] && continue

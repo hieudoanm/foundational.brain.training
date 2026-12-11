@@ -6,6 +6,7 @@ jobs:
     uses: ./.github/workflows/_fetch.yml
     with:
       dataset: mendeley_p3dfxmky46
+      cache_key: mendeley-p3dfxmky46-v4-meg
       include: "*_meg.bin,*_meg.json,*channels.tsv,*events.tsv,*participants.tsv,*coordsystem.json,*dataset_description.json"
   set:
     uses: ./.github/workflows/_set.yml
@@ -14,6 +15,8 @@ jobs:
       dataset: mendeley_p3dfxmky46
       config: foundational-set/foundational_set/configs/mendeley_baseline.yaml
       find_pattern: "*_meg.bin"
+      cache_key: mendeley-p3dfxmky46-v4-meg
+      skip_existing: true
   train:
     uses: ./.github/workflows/_train.yml
     needs: set

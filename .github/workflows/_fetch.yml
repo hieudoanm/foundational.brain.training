@@ -17,6 +17,11 @@ on:
         required: false
         type: string
         default: ""
+      cache_key:
+        description: "override raw-dataset cache key (reuse an existing cache)"
+        required: false
+        type: string
+        default: ""
 jobs:
   fetch:
     name: Fetch + validate ${{ inputs.dataset }}
@@ -40,8 +45,8 @@ jobs:
         uses: actions/cache@v4
         with:
           path: data/${{ inputs.dataset }}
-          key: dataset-${{ inputs.dataset }}-v1
-          restore-keys: dataset-${{ inputs.dataset }}-
+          key: ${{ inputs.cache_key != '' && inputs.cache_key || format('dataset-{0}-v1', inputs.dataset) }}
+          restore-keys: ${{ inputs.cache_key != '' && inputs.cache_key || format('dataset-{0}-', inputs.dataset) }}
       - name: Fetch dataset files
         run: |
           args="$DATASET --yes"

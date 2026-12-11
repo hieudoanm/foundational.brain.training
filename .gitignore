@@ -34,3 +34,4 @@ docs/tei/
 .uv/
 dist/
 *.egg-info/
+artifacts/

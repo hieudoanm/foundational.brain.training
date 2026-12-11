@@ -99,6 +99,11 @@ def fetch_file(
     if dry_run:
         LOGGER.info("[dry-run] would fetch %s (%s bytes) -> %s", remote.url, remote.size_bytes, dest)
         return None
+    if dest.exists() and (remote.size_bytes is None
+                          or dest.stat().st_size == remote.size_bytes):
+        LOGGER.info("skip %s (already downloaded)", remote.name)
+        return FetchResult(path=dest, size_bytes=dest.stat().st_size,
+                           checksum_ok=None, resumed=False)
     dest.parent.mkdir(parents=True, exist_ok=True)
     part = dest.with_name(dest.name + ".part")
 
