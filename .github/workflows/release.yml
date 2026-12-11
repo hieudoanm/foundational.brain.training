@@ -1,0 +1,83 @@
+name: Release - Model
+# Publish a trained checkpoint as a GitHub release named
+# foundational-brain-<study>-<preset>-v<N>. The generated model card is
+# the release body (notes); assets are release.pt + eval JSONs.
+on:
+  workflow_dispatch:
+    inputs:
+      train_artifact:
+        description: "train artifact (runs/**/checkpoint_step*.pt + manifest)"
+        required: true
+        type: string
+      name:
+        description: "release name, e.g. foundational-brain-mendeley-tiny-v1"
+        required: true
+        type: string
+      eval_artifacts:
+        description: "comma-separated name@run_id pairs (e.g. bench-x-evoked_response@123456)"
+        required: false
+        type: string
+        default: ""
+permissions:
+  contents: write
+jobs:
+  release:
+    name: Release ${{ inputs.name }}
+    runs-on: ubuntu-latest
+    env:
+      PYTHONPATH: foundational-fetch:foundational-set:foundational-train:foundational-bench:foundational-report
+      NAME: ${{ inputs.name }}
+    timeout-minutes: 60
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Python + uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+      - name: Install deps
+        run: uv sync --frozen
+      - name: Download train artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ inputs.train_artifact }}
+          path: ckpt/
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Export release checkpoint
+        run: |
+          run_dir=$(dirname $(find ckpt -name run_manifest.json | head -1))
+          echo "run_dir=$run_dir"
+          .venv/bin/python -m foundational_train.inference.export "$run_dir" \
+            --out "dist/$NAME.pt" --recording-root .
+      - name: Download eval artifacts
+        if: inputs.eval_artifacts != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p evals
+          IFS=',' read -ra arts <<< "${{ inputs.eval_artifacts }}"
+          for a in "${arts[@]}"; do
+            a=$(echo "$a" | xargs)
+            [ -z "$a" ] && continue
+            name="${a%@*}"; rid="${a#*@}"
+            [ "$rid" = "$a" ] && rid="$GITHUB_RUN_ID"
+            gh run download "$rid" -n "$name" -D "evals/$name" || \
+              echo "warn: could not download $name from run $rid"
+          done
+          find evals -name '*.json' | head -20
+      - name: Generate model card
+        run: |
+          run_dir=$(dirname $(find ckpt -name run_manifest.json | head -1))
+          evals=$(find evals -name 'benchmark_results.json' -o -name 'summary.json' 2>/dev/null | tr '\n' ' ')
+          args=""
+          for f in $evals; do args="$args --eval $f"; done
+          .venv/bin/python -m foundational_train.inference.model_card \
+            "$run_dir/run_manifest.json" --name "$NAME" $args \
+            --out dist/MODEL_CARD.md
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          assets=$(find dist evals -type f \( -name '*.pt' -o -name '*.json' -o -name '*.md' \) 2>/dev/null | tr '\n' ' ')
+          gh release create "$NAME" $assets \
+            --title "$NAME" --notes-file dist/MODEL_CARD.md
