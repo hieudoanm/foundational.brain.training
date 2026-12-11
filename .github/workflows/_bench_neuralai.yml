@@ -1,4 +1,4 @@
-name: _neuralbench (reusable)
+name: _bench_neuralai (reusable)
 # Stage — score a training artifact on NeuralBench-MEG via the neuroai
 # adapter. Runs after train; downloads the artifact, exports release.pt,
 # installs neuralbench, evaluates, uploads results.

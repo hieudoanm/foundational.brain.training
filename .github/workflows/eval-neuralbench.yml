@@ -21,7 +21,7 @@ on:
         default: "120"
 jobs:
   eval:
-    uses: ./.github/workflows/_neuralbench.yml
+    uses: ./.github/workflows/_bench_neuralai.yml
     with:
       checkpoint_artifact: ${{ inputs.checkpoint_artifact }}
       task: ${{ inputs.task }}

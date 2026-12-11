@@ -34,7 +34,7 @@ jobs:
       backend: checkpoint
       checkpoint_artifact: train-mendeley_p3dfxmky46-multi
   neuralbench:
-    uses: ./.github/workflows/_neuralbench.yml
+    uses: ./.github/workflows/_bench_neuralai.yml
     needs: train
     with:
       checkpoint_artifact: train-mendeley_p3dfxmky46-multi

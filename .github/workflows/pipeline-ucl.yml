@@ -24,7 +24,7 @@ jobs:
       recording: data/ucl_opm_auditory/preprocessed/run-001
       training_config: configs/training/masked_reconstruction.yaml
   neuralbench:
-    uses: ./.github/workflows/_neuralbench.yml
+    uses: ./.github/workflows/_bench_neuralai.yml
     needs: train
     with:
       checkpoint_artifact: train-ucl_opm_auditory-single
