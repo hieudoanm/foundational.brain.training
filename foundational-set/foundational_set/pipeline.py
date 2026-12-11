@@ -233,8 +233,9 @@ def _events(raw, sfreq: float) -> dict[str, tp.Any]:
     """Events from annotations + stim channel."""
     out: dict[str, tp.Any] = {
         "annotations": [
-            {"onset": float(a.onset), "duration": float(a.duration),
-             "description": str(a.description)}
+            {"onset": float(a["onset"] if isinstance(a, dict) else a.onset),
+             "duration": float(a["duration"] if isinstance(a, dict) else a.duration),
+             "description": str(a["description"] if isinstance(a, dict) else a.description)}
             for a in (raw.annotations or [])[:500]
         ],
         "stim_events": [],

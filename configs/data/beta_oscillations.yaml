@@ -1,0 +1,15 @@
+# Rier et al. 2024 — beta-band neurodevelopment OPM-MEG (zenodo_11126593).
+# ~53 participants: Adults sub-101..126 + Children sub-001..027 (no ID overlap).
+# Preprocessed run dirs are named sub-XXX_ses-001_task-braille_run-NNN.
+recordings:
+  - path: "data/zenodo_11126593/preprocessed/*"
+    study_id: beta_osc
+    weight: 1.0
+split:
+  mode: participant
+  val_fraction: 0.2
+  seed: 0
+sampling:
+  strategy: weighted
+training:
+  distributed: false

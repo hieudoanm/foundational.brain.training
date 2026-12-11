@@ -12,3 +12,16 @@ jobs:
     with:
       dataset: zenodo_11126593
       unzip_to: extracted
+  set:
+    uses: ./.github/workflows/_set.yml
+    needs: fetch
+    with:
+      dataset: zenodo_11126593
+      config: foundational-set/foundational_set/configs/beta_oscillations.yaml
+      find_pattern: "*_meg.dat"
+      skip_existing: true
+  report:
+    uses: ./.github/workflows/_report.yml
+    needs: set
+    with:
+      dataset: zenodo_11126593

@@ -151,7 +151,9 @@ def build_metadata(raw, meg_file: Path | None = None) -> dict[str, tp.Any]:
         "channels": extract_channels(raw),
         "n_annotations": len(raw.annotations or []),
         "annotations": [
-            {"onset": float(a.onset), "duration": float(a.duration), "description": str(a.description)}
+            {"onset": float(a["onset"] if isinstance(a, dict) else a.onset),
+             "duration": float(a["duration"] if isinstance(a, dict) else a.duration),
+             "description": str(a["description"] if isinstance(a, dict) else a.description)}
             for a in (raw.annotations or [])[:200]
         ],
     }

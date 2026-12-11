@@ -22,7 +22,7 @@ RECORDING_SUFFIXES = {
 }
 ARCHIVE_SUFFIXES = {".zip", ".tar", ".tar.gz", ".tgz", ".7z", ".rar"}
 #: Suffixes that are recordings only with a sibling header/sidecar.
-AMBIGUOUS_SUFFIXES = {".bin", ".mat", ".pdf"}
+AMBIGUOUS_SUFFIXES = {".bin", ".dat", ".mat", ".pdf"}
 
 
 def iter_files(root: Path) -> tp.Iterator[Path]:
@@ -46,6 +46,11 @@ def _is_probable_recording(path: Path) -> bool:
         if path.suffix.lower() == ".bin" and (
             any(s.endswith("_meg.json") or s.endswith(".json") for s in sib)
             or any("channels.tsv" in s for s in sib)
+        ):
+            return True
+        if path.suffix.lower() == ".dat" and any(
+            s.endswith("_read_info.txt") or s.endswith("_meg.json")
+            for s in sib
         ):
             return True
         return False

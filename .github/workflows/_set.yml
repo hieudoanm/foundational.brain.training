@@ -89,6 +89,8 @@ jobs:
               name="$OUT_NAME"
             elif [[ "$t" == *_meg.bin ]]; then
               name=$(basename "$t" _meg.bin)
+            elif [[ "$t" == *_meg.dat ]]; then
+              name=$(basename "$t" _meg.dat)
             else
               name=$(basename "$t")
             fi

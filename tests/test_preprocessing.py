@@ -110,3 +110,55 @@ def test_config_from_yaml(tmp_path):
     assert cfg.sfreq_target == 100.0
     assert cfg.filter.l_freq == 1.0 and cfg.filter.h_freq == 40.0
     assert cfg.filter.notch_freqs == (50.0, 60.0)  # default kept
+
+
+def _make_rie_opm(tmp_path, n_ch=3, n_t=400, sfreq=200.0):
+    """Synthetic Rier-style *_meg.dat + sidecars in tmp_path."""
+    stem = "sub-001_ses-001_task-braille_run-001_meg"
+    dat = tmp_path / f"{stem}.dat"
+    data = np.arange(n_ch * n_t, dtype=np.float64).reshape(n_ch, n_t)
+    data.astype(">f8").reshape(-1, order="F").tofile(dat)  # column-major, raw fT
+    (tmp_path / f"{stem}_read_info.txt").write_text(
+        f"Size: {n_ch} x {n_t}\nPrecision: Double\nOrdering: ieee-be\n")
+    (tmp_path / f"{stem}.json").write_text(json.dumps({"SamplingFrequency": sfreq}))
+    header = ("name\ttype\tunits\tsampling_frequency\tstatus\t"
+              "Px\tPy\tPz\tOx\tOy\tOz\tPos_units\n")
+    rows = ""
+    for i in range(n_ch):
+        status = "bad" if i == n_ch - 1 else "good"
+        rows += (f"CH{i} Z\topmmegmag\tfT\t{sfreq}\t{status}\t"
+                 f"{i * 10}\t0\t50\t0\t0\t1\tcm\n")
+    (tmp_path / "channels.tsv").write_text(header + rows)
+    (tmp_path / f"{stem}_events.tsv").write_text(
+        "onset\tduration\tsample\ttype\tvalue\n"
+        "1.0\t0\t200\tStart_all\t1\n"
+        "1.5\t0\t300\tn/a\t6\n")
+    return dat, data
+
+
+def test_rie_opm_dat_ingest(tmp_path):
+    from foundational_set import ingest
+
+    dat, expected = _make_rie_opm(tmp_path)
+    assert ingest.find_recording(tmp_path) == dat
+    raw = ingest.load_raw(dat)
+    expected = expected * 1e-15  # fT -> T
+    assert raw.info["sfreq"] == 200.0
+    assert len(raw.ch_names) == 3
+    np.testing.assert_allclose(raw.get_data(), expected, rtol=1e-6)
+    assert raw.ch_names[0] == "CH0_Z"
+    assert np.isclose(raw.info["chs"][0]["loc"][0], 0.0)  # cm -> m
+    assert raw.info["chs"][0]["loc"][2] == pytest.approx(0.5)
+    assert raw.info["bads"] == ["CH2_Z"]
+    kinds = [a for a in raw.annotations.description]
+    assert "Start_all" in kinds and "n/a" not in kinds
+
+
+def test_rie_opm_full_pipeline(tmp_path):
+    dat, _ = _make_rie_opm(tmp_path, n_ch=3, n_t=4000, sfreq=200.0)
+    cfg = PreprocessConfig(sfreq_target=200.0, window_s=1.0, patch_s=0.5)
+    run_pipeline(dat, tmp_path / "out", cfg)
+    meta = json.loads((tmp_path / "out" / "meta.json").read_text())
+    assert meta["n_channels"] == 3
+    assert meta["windows"]["n_windows"] > 0
+    assert any(a["description"] == "Start_all" for a in meta["events"]["annotations"])
