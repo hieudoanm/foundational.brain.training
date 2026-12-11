@@ -17,7 +17,7 @@ from pathlib import Path
 from .downloaders.base import fetch_all, resolve_files
 from .registry.loader import get_dataset, load_registry
 
-DATA_DIR = Path(__file__).resolve().parent.parent / "data"
+DATA_DIR = Path(__file__).resolve().parents[2] / "data"
 
 
 def _cmd_list(args) -> int:

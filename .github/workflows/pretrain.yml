@@ -5,13 +5,12 @@ on:
     branches:
       - master
     paths:
-      - "tokenizers/**"
-      - "models/**"
-      - "objectives/**"
-      - "training/**"
+      - "foundational-fetch/**"
+      - "foundational-set/**"
+      - "foundational-train/**"
+      - "foundational-bench/**"
       - "configs/**"
-      - "datasets/**"
-      - "preprocessing/**"
+      - ".github/workflows/pretrain.yml"
 
 jobs:
   ucl-pipeline-experiment:

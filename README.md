@@ -9,12 +9,14 @@ geometry and the small public OPM-MEG data regime.
 [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 ## Status
+
 Phases 00–13 complete: dataset registry → preprocessing → recording
 schema → geometry-aware tokeniser → model → masked-reconstruction
 pretraining → stimulus-conditioning machinery → multi-study pipeline →
 benchmark suite → multimodal tokenisers → inference/release packaging →
 manuscript draft. **82 tests passing.** No trained release checkpoint
 yet — see `docs/RELEASE.md` for blockers (data licence, stimulus media).
+
 
 ## Layout (neuroai-style monorepo)
 - `foundational-fetch/` — dataset registry, downloaders, validators
