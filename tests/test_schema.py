@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from pathlib import Path
 
 import pytest
 
@@ -135,6 +136,9 @@ def test_transforms_from_coordsystem(tmp_path):
     assert trs[0].native["from"] == "Head"  # native name preserved
 
 
+@pytest.mark.skipif(
+    not Path("data/ucl_opm_auditory/preprocessed/run-001/meta.json").exists(),
+    reason="requires locally preprocessed UCL data (gitignored)")
 def test_ucl_conversion():
     """Integration: real UCL preprocessing output -> schema."""
     rec = from_preprocessing_dir("data/ucl_opm_auditory/preprocessed/run-001",
