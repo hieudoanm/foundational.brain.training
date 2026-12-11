@@ -49,9 +49,11 @@ jobs:
           restore-keys: ${{ inputs.cache_key != '' && inputs.cache_key || format('dataset-{0}-', inputs.dataset) }}
       - name: Fetch dataset files
         run: |
-          args="$DATASET --yes"
-          [ -n "$INCLUDE" ] && args="$args --include \"$INCLUDE\""
-          .venv/bin/python -m foundational_fetch.cli fetch $args
+          if [ -n "$INCLUDE" ]; then
+            .venv/bin/python -m foundational_fetch.cli fetch "$DATASET" --yes --include "$INCLUDE"
+          else
+            .venv/bin/python -m foundational_fetch.cli fetch "$DATASET" --yes
+          fi
       - name: Unzip archives (if requested)
         if: inputs.unzip_to != ''
         run: |

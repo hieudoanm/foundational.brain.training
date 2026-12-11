@@ -187,16 +187,19 @@ def main(argv=None) -> int:
             if p is not None:
                 stim_series[rp] = load_feature_series(p)
         if not stim_series:
-            raise SystemExit(
+            LOGGER.warning(
                 "stimulus configured but no feature series found "
                 "(expected <run>/stimulus_features.npz or "
-                "recordings[].stimulus_features / stimulus.feature_file)")
-        stim_dim = next(iter(stim_series.values()))[1].shape[1]
-        stim_head = StimulusPredictionHead(
-            model.config.encoder.dim, stim_dim,
-            hidden=stim_cfg.get("head_hidden")).to(device)
-        LOGGER.info("stimulus head: d_model->%d, %d recordings with features",
-                    stim_dim, len(stim_series))
+                "recordings[].stimulus_features / stimulus.feature_file) — "
+                "training without stimulus loss")
+            stim_cfg = None
+        if stim_series:
+            stim_dim = next(iter(stim_series.values()))[1].shape[1]
+            stim_head = StimulusPredictionHead(
+                model.config.encoder.dim, stim_dim,
+                hidden=stim_cfg.get("head_hidden")).to(device)
+            LOGGER.info("stimulus head: d_model->%d, %d recordings with features",
+                        stim_dim, len(stim_series))
 
 
     opt_cfg = cfg.get("optim", {})
