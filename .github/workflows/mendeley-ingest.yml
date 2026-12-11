@@ -18,6 +18,11 @@ jobs:
           python-version: "3.12"
       - name: Install deps
         run: uv sync --frozen
+      - name: Cache dataset (MEG/BIDS subset)
+        uses: actions/cache@v4
+        with:
+          path: data/mendeley_p3dfxmky46
+          key: mendeley-p3dfxmky46-v4-meg
       - name: Fetch MEG/BIDS files only
         run: |
           .venv/bin/python -m datasets.cli fetch mendeley_p3dfxmky46 --yes \
@@ -47,7 +52,7 @@ jobs:
           done < meg_runs.txt
       - name: Masked-reconstruction training per preprocessed run
         run: |
-          for d in data/mendeley_p3dfxmky46/preprocessed/run-*/; do
+          for d in data/mendeley_p3dfxmky46/preprocessed/*/; do
             [ -f "$d/meta.json" ] || continue
             name=$(basename "$d")
             echo "=== training on $name"
