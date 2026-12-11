@@ -1,6 +1,9 @@
 name: Pipeline - Mendeley Stepping (OPM-MEG)
 on:
   workflow_dispatch:
+concurrency:
+  group: pipeline-mendeley
+  cancel-in-progress: true
 jobs:
   fetch:
     uses: ./.github/workflows/_fetch.yml

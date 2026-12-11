@@ -3,6 +3,9 @@ name: Pipeline - Beta-Band OPM-MEG Neurodevelopment (Rier 2024)
 # oscillations with OPM-MEG", eLife 13:RP94561, doi:10.7554/eLife.94561
 on:
   workflow_dispatch:
+concurrency:
+  group: pipeline-beta-oscillations
+  cancel-in-progress: true
 jobs:
   fetch:
     uses: ./.github/workflows/_fetch.yml

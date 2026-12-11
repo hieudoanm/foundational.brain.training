@@ -3,6 +3,9 @@ name: Pipeline - Video Telemetry + Wearable MEG (O'Neill)
 # naturalistic imaging" (7.25 GB, video_meg_1.10.zip)
 on:
   workflow_dispatch:
+concurrency:
+  group: pipeline-video-meg
+  cancel-in-progress: true
 jobs:
   fetch:
     uses: ./.github/workflows/_fetch.yml

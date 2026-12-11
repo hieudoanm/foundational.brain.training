@@ -1,6 +1,9 @@
 name: Pipeline - UCL OPM Auditory
 on:
   workflow_dispatch:
+concurrency:
+  group: pipeline-ucl
+  cancel-in-progress: true
 jobs:
   fetch:
     uses: ./.github/workflows/_fetch.yml
