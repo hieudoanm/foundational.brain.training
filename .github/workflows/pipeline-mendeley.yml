@@ -1,4 +1,4 @@
-name: Mendeley Pipeline (fetch → set → train → bench + report)
+name: Pipeline - Mendeley Stepping (OPM-MEG)
 on:
   workflow_dispatch:
 jobs:

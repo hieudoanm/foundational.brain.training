@@ -1,4 +1,4 @@
-name: UCL Pipeline (fetch → set → train → report)
+name: Pipeline - UCL OPM Auditory
 on:
   workflow_dispatch:
 jobs:
