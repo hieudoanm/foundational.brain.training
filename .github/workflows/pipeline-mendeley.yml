@@ -33,6 +33,12 @@ jobs:
       task: evoked_response
       backend: checkpoint
       checkpoint_artifact: train-mendeley_p3dfxmky46-multi
+  neuralbench:
+    uses: ./.github/workflows/_neuralbench.yml
+    needs: train
+    with:
+      checkpoint_artifact: train-mendeley_p3dfxmky46-multi
+      task: p3
   report:
     uses: ./.github/workflows/_report.yml
     needs: set

@@ -1,7 +1,6 @@
 name: Eval - NeuralBench
-# Score a trained OPM checkpoint on NeuralBench-MEG tasks.
-# Dispatch-only; downloads the named train artifact, exports a release
-# checkpoint, installs neuralbench, runs evaluate_model, uploads results.
+# Ad-hoc NeuralBench eval of any train artifact. For pipeline-integrated
+# scoring see the neuralbench job inside pipeline-ucl / pipeline-mendeley.
 on:
   workflow_dispatch:
     inputs:
@@ -22,63 +21,8 @@ on:
         default: "120"
 jobs:
   eval:
-    name: NeuralBench ${{ inputs.task }} — ${{ inputs.checkpoint_artifact }}
-    runs-on: ubuntu-latest
-    env:
-      PYTHONPATH: foundational-fetch:foundational-set:foundational-train:foundational-bench:foundational-report
-      TASK: ${{ inputs.task }}
-      SFREQ: ${{ inputs.sfreq }}
-    timeout-minutes: 360
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-      - name: Set up Python + uv
-        uses: astral-sh/setup-uv@v5
-        with:
-          python-version: "3.12"
-      - name: Install deps
-        run: uv sync --frozen
-      - name: Install neuralbench
-        run: uv pip install neuralbench
-      - name: Download train artifact
-        uses: actions/download-artifact@v4
-        with:
-          name: ${{ inputs.checkpoint_artifact }}
-          path: ckpt/
-      - name: Export release checkpoint
-        run: |
-          run_dir=$(dirname $(find ckpt -name run_manifest.json | head -1))
-          echo "run_dir=$run_dir"
-          .venv/bin/python -m foundational_train.inference.export "$run_dir" \
-            --out ckpt/release.pt --recording-root .
-      - name: NeuralBench config
-        run: |
-          mkdir -p /tmp/nb-cache /tmp/nb-save /tmp/nb-data
-          cat > /tmp/nb-config.json <<EOF
-          {"USER": "ci", "ENTITY_NAME": "ci", "PROJECT_NAME": "neuralbench",
-           "SLURM_PARTITION": "", "SLURM_CONSTRAINT": "", "SLURM_ACCOUNT": "",
-           "SLURM_QOS": "", "SLURM_EXTRACTOR_QOS": "", "SLURM_CPU_PARTITION": "",
-           "SLURM_CPU_QOS": "", "N_CPUS": 4, "CLUSTER": "local",
-           "CACHE_DIR": "/tmp/nb-cache", "SAVE_DIR": "/tmp/nb-save",
-           "DATA_DIR": "/tmp/nb-data", "WANDB_HOST": ""}
-          EOF
-      - name: Restore neuralbench data cache
-        uses: actions/cache@v4
-        with:
-          path: /tmp/nb-data
-          key: neuralbench-data-${{ inputs.task }}-v1
-          restore-keys: neuralbench-data-
-      - name: Run neuralbench eval
-        env:
-          NEURALBENCH_CONFIG: /tmp/nb-config.json
-        run: |
-          .venv/bin/python examples/neuralbench_eval.py \
-            --checkpoint ckpt/release.pt --task "$TASK" \
-            --name "opm-${{ inputs.checkpoint_artifact }}" --sfreq "$SFREQ" \
-            --out "eval_runs/neuralbench-$TASK"
-      - name: Upload results
-        uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: neuralbench-${{ inputs.task }}-${{ inputs.checkpoint_artifact }}
-          path: eval_runs/neuralbench-${{ inputs.task }}/**
+    uses: ./.github/workflows/_neuralbench.yml
+    with:
+      checkpoint_artifact: ${{ inputs.checkpoint_artifact }}
+      task: ${{ inputs.task }}
+      sfreq: ${{ inputs.sfreq }}
