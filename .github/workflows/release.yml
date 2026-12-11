@@ -1,17 +1,13 @@
 name: Release - Model
 # Publish trained checkpoints to the single rolling release
-# "foundational-brain". Each dispatch adds/replaces <preset>.pt and its
-# model card; eval JSONs attach alongside. The latest preset's card
-# becomes the release notes.
+# "foundational-brain". `models` is a comma-separated list of
+# preset:artifact[@run_id] — each becomes <preset>.pt + its model card
+# in the same release. eval_artifacts attaches bench/neuralbench JSONs.
 on:
   workflow_dispatch:
     inputs:
-      train_artifact:
-        description: "train artifact (runs/**/checkpoint_step*.pt + manifest)"
-        required: true
-        type: string
-      preset:
-        description: "model preset / asset name, e.g. xtiny or tiny"
+      models:
+        description: "comma-separated preset:artifact[@run_id], e.g. xtiny:train-ucl_opm_auditory-single,tiny:train-x-multi@12345"
         required: true
         type: string
       eval_artifacts:
@@ -23,12 +19,12 @@ permissions:
   contents: write
 jobs:
   release:
-    name: Release foundational-brain (${{ inputs.preset }})
+    name: Release foundational-brain
     runs-on: ubuntu-latest
     env:
       PYTHONPATH: foundational-fetch:foundational-set:foundational-train:foundational-bench:foundational-report
-      NAME: foundational-brain
-      PRESET: ${{ inputs.preset }}
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      MODELS: ${{ inputs.models }}
     timeout-minutes: 60
     steps:
       - name: Checkout repository
@@ -39,24 +35,44 @@ jobs:
           python-version: "3.12"
       - name: Install deps
         run: uv sync --frozen
-      - name: Download train artifact
-        uses: actions/download-artifact@v4
-        with:
-          name: ${{ inputs.train_artifact }}
-          path: ckpt/
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-      - name: Export release checkpoint
+      - name: Download + export each model
         run: |
-          run_dir=$(dirname $(find ckpt -name run_manifest.json | head -1))
-          echo "run_dir=$run_dir"
-          .venv/bin/python -m foundational_train.inference.export "$run_dir" \
-            --out "dist/$PRESET.pt" --recording-root .
+          mkdir -p dist evals
+          IFS=',' read -ra specs <<< "$MODELS"
+          for spec in "${specs[@]}"; do
+            spec=$(echo "$spec" | xargs)
+            [ -z "$spec" ] && continue
+            preset="${spec%%:*}"; art="${spec#*:}"
+            name="${art%@*}"; rid="${art#*@}"
+            [ "$rid" = "$art" ] && rid="$GITHUB_RUN_ID"
+            echo "=== $preset <- $name (run $rid)"
+            gh run download "$rid" -n "$name" -D "ckpt/$preset" || {
+              echo "warn: download failed for $name"; continue; }
+            # pick the run dir with the best val loss when several exist
+            run_dir=$(python3 - "ckpt/$preset" <<'PY'
+          import json, sys
+          from pathlib import Path
+          best, best_v = None, float("inf")
+          for mp in Path(sys.argv[1]).rglob("run_manifest.json"):
+              m = json.loads(mp.read_text())
+              v = m.get("best_val_loss")
+              if v is None or v == float("inf"):
+                  continue
+              if v < best_v:
+                  best_v, best = v, mp.parent
+          print(best or next(Path(sys.argv[1]).rglob("run_manifest.json")).parent)
+          PY
+            )
+            echo "run_dir=$run_dir"
+            echo "$run_dir/run_manifest.json" > "ckpt/$preset/manifest_path.txt"
+            .venv/bin/python -m foundational_train.inference.export "$run_dir" \
+              --out "dist/$preset.pt" --recording-root . || {
+              echo "warn: export failed for $preset"; continue; }
+          done
+          ls -la dist/
       - name: Download eval artifacts
         if: inputs.eval_artifacts != ''
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          mkdir -p evals
           IFS=',' read -ra arts <<< "${{ inputs.eval_artifacts }}"
           for a in "${arts[@]}"; do
             a=$(echo "$a" | xargs)
@@ -67,24 +83,32 @@ jobs:
               echo "warn: could not download $name from run $rid"
           done
           find evals -name '*.json' | head -20
-      - name: Generate model card
+      - name: Generate model cards
         run: |
-          run_dir=$(dirname $(find ckpt -name run_manifest.json | head -1))
-          evals=$(find evals -name 'benchmark_results.json' -o -name 'summary.json' 2>/dev/null | tr '\n' ' ')
-          args=""
-          for f in $evals; do args="$args --eval $f"; done
-          .venv/bin/python -m foundational_train.inference.model_card \
-            "$run_dir/run_manifest.json" --name "foundational-brain-$PRESET" $args \
-            --out "dist/MODEL_CARD_$PRESET.md"
+          last_card=""
+          for d in ckpt/*/; do
+            preset=$(basename "$d")
+            manifest=$(cat "$d/manifest_path.txt" 2>/dev/null || find "$d" -name run_manifest.json | head -1)
+            run_dir=$(dirname "$manifest")
+            evals=$(find evals -name 'benchmark_results.json' -o -name 'summary.json' 2>/dev/null | tr '\n' ' ')
+            args=""
+            for f in $evals; do args="$args --eval $f"; done
+            card="dist/MODEL_CARD_$preset.md"
+            .venv/bin/python -m foundational_train.inference.model_card \
+              "$run_dir/run_manifest.json" --name "foundational-brain-$preset" $args \
+              --out "$card" && last_card="$card"
+          done
+          echo "LAST_CARD=$last_card" >> "$GITHUB_ENV"
       - name: Create GitHub release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           assets=$(find dist evals -type f \( -name '*.pt' -o -name '*.json' -o -name '*.md' \) 2>/dev/null | tr '\n' ' ')
-          if gh release view "$NAME" >/dev/null 2>&1; then
-            gh release upload "$NAME" $assets --clobber
-            gh release edit "$NAME" --title "$NAME" --notes-file "dist/MODEL_CARD_$PRESET.md"
+          if gh release view foundational-brain >/dev/null 2>&1; then
+            gh release upload foundational-brain $assets --clobber
+            gh release edit foundational-brain --title "foundational-brain" \
+              --notes-file "$LAST_CARD"
           else
-            gh release create "$NAME" $assets \
-              --title "$NAME" --notes-file "dist/MODEL_CARD_$PRESET.md"
+            gh release create foundational-brain $assets \
+              --title "foundational-brain" --notes-file "$LAST_CARD"
           fi
