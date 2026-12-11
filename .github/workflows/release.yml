@@ -1,6 +1,6 @@
 name: Release - Model
 # Publish a trained checkpoint as a GitHub release named
-# foundational-brain-<study>-<preset>-v<N>. The generated model card is
+# foundational-brain-<preset> (rolling per size). The generated model card is
 # the release body (notes); assets are release.pt + eval JSONs.
 on:
   workflow_dispatch:
@@ -10,7 +10,7 @@ on:
         required: true
         type: string
       name:
-        description: "release name, e.g. foundational-brain-mendeley-tiny-v1"
+        description: "release name, e.g. foundational-brain-tiny or foundational-brain-xtiny"
         required: true
         type: string
       eval_artifacts:
@@ -79,5 +79,10 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           assets=$(find dist evals -type f \( -name '*.pt' -o -name '*.json' -o -name '*.md' \) 2>/dev/null | tr '\n' ' ')
-          gh release create "$NAME" $assets \
-            --title "$NAME" --notes-file dist/MODEL_CARD.md
+          if gh release view "$NAME" >/dev/null 2>&1; then
+            gh release upload "$NAME" $assets --clobber
+            gh release edit "$NAME" --title "$NAME" --notes-file dist/MODEL_CARD.md
+          else
+            gh release create "$NAME" $assets \
+              --title "$NAME" --notes-file dist/MODEL_CARD.md
+          fi
