@@ -39,8 +39,14 @@ def _cmd_resolve(args) -> int:
 
 
 def _cmd_fetch(args) -> int:
+    import fnmatch
     entry = get_dataset(args.id)
     files = resolve_files(entry)
+    if getattr(args, "include", None):
+        pats = args.include.split(",")
+        files = [f for f in files
+                 if any(fnmatch.fnmatch(f.name, p) for p in pats)]
+        print(f"include filter -> {len(files)} files")
     dest = Path(args.dest) if args.dest else DATA_DIR / entry["id"]
     results = fetch_all(
         entry["id"], files, dest,
@@ -78,6 +84,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--dest", default=None)
     p.add_argument("--dry-run", action="store_true")
     p.add_argument("--yes", action="store_true", help="confirm large downloads")
+    p.add_argument("--include", default=None,
+                   help="comma-separated fnmatch globs on filename")
     p.set_defaults(func=_cmd_fetch)
 
     p = sub.add_parser("validate")

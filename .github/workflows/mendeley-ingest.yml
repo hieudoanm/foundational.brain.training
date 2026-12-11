@@ -1,0 +1,41 @@
+name: mendeley-ingest-and-validate
+on:
+  workflow_dispatch:
+  push:
+    branches: [master]
+    paths: ["datasets/**", ".github/workflows/mendeley-ingest.yml"]
+jobs:
+  ingest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+      - name: Install deps
+        run: uv sync --frozen
+      - name: Resolve file listing (dry-run, no download)
+        run: .venv/bin/python -m datasets.cli resolve mendeley_p3dfxmky46 --limit 300
+      - name: Fetch MEG/BIDS files only (~subset of 10.4GB listing)
+        run: |
+          .venv/bin/python -m datasets.cli fetch mendeley_p3dfxmky46 --yes \
+            --include "*_meg.bin,*_meg.json,*channels.tsv,*events.tsv,*participants.tsv,*coordsystem.json,*dataset_description.json"
+      - name: Validate downloaded files
+        run: |
+          .venv/bin/python -m datasets.cli validate \
+            data/mendeley_p3dfxmky46 --id mendeley_p3dfxmky46 \
+            --out validation_mendeley.json || true
+      - name: Summarize what was fetched
+        run: |
+          find data/mendeley_p3dfxmky46 -type f | wc -l
+          du -sh data/mendeley_p3dfxmky46
+          ls data/mendeley_p3dfxmky46 | head -30
+      - name: Upload validation report
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mendeley-validation
+          path: |
+            validation_mendeley.json
+            data/mendeley_p3dfxmky46/manifest.json
