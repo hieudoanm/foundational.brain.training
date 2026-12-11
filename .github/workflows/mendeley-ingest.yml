@@ -35,12 +35,12 @@ jobs:
           i=0
           while read -r f; do
             i=$((i+1))
-            run_dir=$(dirname "$f")
-            out="data/mendeley_p3dfxmky46/preprocessed/run-$(printf %03d $i)"
-            echo "=== run $i: $run_dir -> $out"
-            .venv/bin/python -m preprocessing "$run_dir" "$out" \
-              --config preprocessing/configs/ucl_baseline.yaml \
-              || echo "PREPROCESS FAILED for $run_dir (continuing)"
+            name=$(basename "$f" _meg.bin)
+            out="data/mendeley_p3dfxmky46/preprocessed/$name"
+            echo "=== run $i: $f -> $out"
+            .venv/bin/python -m preprocessing "$f" "$out" \
+              --config preprocessing/configs/mendeley_baseline.yaml \
+              || echo "PREPROCESS FAILED for $f (continuing)"
           done < meg_runs.txt
       - name: Masked-reconstruction training per preprocessed run
         run: |

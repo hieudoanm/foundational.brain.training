@@ -1,0 +1,14 @@
+# Mendeley stepping dataset baseline — UK (50 Hz) line noise, OPM-MEG.
+sfreq_target: 200.0
+window_s: 8.0
+patch_s: 0.5
+normalise: true
+clip: 20.0
+keep_non_meg: true
+filter:
+  l_freq: 0.1
+  h_freq: 75.0
+  notch_freqs: [50.0]
+denoise:
+  reference_regression: false
+  hfc: false
